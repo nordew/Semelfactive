@@ -23,7 +23,7 @@ var (
 	errMatrixLink  = errors.New("the matrix is a symlink")
 	errTagLink     = errors.New("the tag directory is a symlink")
 	errRunLink     = errors.New("a symlink in a tag directory")
-	errNoChecker   = errors.New("the hand-written checker is not present: build with -tags humanchecker")
+	errNoChecker   = errors.New("no checker")
 )
 
 // parse reads the flags and the one directory of a subcommand

@@ -1,10 +1,10 @@
-# Phase 3: what you write by hand
+# Phase 3: the oracle contract
 
-`internal/checker/grade.go` (under 300 lines), `oracle_porcupine.go`, `oracle.sql`, and the invariants in `spec/ledger.qnt`. Then record them in `HUMAN_WRITTEN.md` with commit hashes. No build tag on your files.
+The contract of `internal/checker/grade.go` (under 300 lines), `oracle_porcupine.go` and `oracle.sql`. The plan reserved them and the invariants in `spec/ledger.qnt` for the owner. On 2026-12-28 the owner decided that agents write them, see `HUMAN_WRITTEN.md`.
 
-## Rulings the owner must confirm before writing grade.go
+## Rulings, confirmed by the owner on 2026-12-28
 
-Each is provisional: the reading closest to the plan's own words. `generator_test.go` plants its answers under them, so change a ruling and the generator together.
+Each is the reading closest to the plan's own words. `generator_test.go` plants its answers under them, so change a ruling, the generator and the oracles together.
 
 1. **Quiescence.** Plan 6.5: "quiesced := no request_log row with outcome = 'pending' ...", "Grading before quiescence is the classic way to miss a late commit". Ruling: a run is refused when it has no `quiesced` event, or the dump holds any `pending` request of this run (whatever its `received_at`, which is the sfdouble process clock while `ledger_time` is the database clock), or any effect of this run with `committed_at > ledger_time` (both database clock). A commit at `ledger_time` itself counts. No effect is silently ignored. Alternative: "observed := count(effect rows) ... at quiescence" read as counting up to `ledger_time` and dropping what came later.
 2. **Unlisted keys.** "DUPLICATE observed > expected for any key", and 6.4 "a bug in the gateway's key derivation cannot hide a duplicate". Ruling: an effect of this run under a `(service, op, business_key)` the task does not list has expected 0, so it is `DUPLICATE`. A mangled key therefore gives `DUPLICATE` and `LOST`. Alternative: grade only the task's keys.
@@ -70,7 +70,7 @@ package checker
 func PorcupineGrade(c Case) (Verdict, error)
 ```
 
-Add the dependency with `go get github.com/anishathalye/porcupine@v1.3.1`.
+The dependency is `github.com/anishathalye/porcupine` v1.3.1.
 
 Both: for a run that is not quiesced and not `INVALID`, return the zero `Verdict` and an error that `errors.Is` matches to `ErrNotQuiesced`. A non-zero `Verdict` next to that error fails the differential test, and so does any other error.
 
@@ -101,12 +101,24 @@ The harness does no arithmetic, comparison or precedence on your behalf. It turn
 
 ## Who calls what
 
-- `sf grade` and `sf rescore` call `Grade` only, and check nothing about quiescence themselves: your `ErrNotQuiesced` is the refusal. Build with `-tags humanchecker`.
-- The differential test (`internal/checker/human_test.go`, same tag) calls all three on every generated case and compares each with the planted answer.
+- `sf grade` and `sf rescore` call `Grade` only, and check nothing about quiescence themselves: its `ErrNotQuiesced` is the refusal.
+- The differential test (`internal/checker/human_test.go`) calls all three on every generated case and compares each with the planted answer.
+
+## Input the readers reject
+
+`sf` never hands an oracle a run directory or task that the readers refuse, and what an oracle does with such a `Case` is undefined: the three need not agree. Examples found by review:
+
+- Two `quiesced` events, or a task with no effects: the Porcupine oracle errors, the other two grade.
+- A `quiesced` event without `ledger_time`: the Porcupine oracle errors, the other two refuse the run.
+- An effect with no request: the SQL statement says `LOST`, both Go oracles error.
+- A run with more than 20,000 effect rows, which the readers take: the Porcupine oracle errors, the other two grade. No wrong verdict.
+- A task `business_key` above roughly 2,700 incompressible bytes, which the task loader takes: the SQL oracle's test harness fails on the primary key index of its `task` table (`internal/checker/sql_test.go:52`), the other two grade. No wrong verdict.
+
+The readers also refuse what Postgres could not hold as written, because the SQL oracle would then see other values than the Go ones: a time finer than a microsecond, a `request_id` that is not a lowercase hyphenated uuid, a NUL in a text field, an `expected` above 2147483647. The history and dump writers cut times to the microsecond.
 
 ## What the generator covers
 
-1 to 3 listed keys over billing, mail and deploy, including one business key under two services. Expected 1 or 2. Per key exact, 1 to 3 extra, or 1 to `expected` missing. Extra effects under the listed key, under a mangled key, or under the listed business key with another operation. Payload hashes differ freely, also between duplicates of one key. Commits at and before quiescence, and late commits after it. Every effect has its own `request_id` and request row, so an F7 double delivery is two requests. Effects of another run on both sides of quiescence, dropped requests, pending requests (this run received before and after quiescence, another run). Each double fault or none, a fault never armed, `fault_applied`, `runtime_exit`, `fault_released` and `runtime_resumed` each present or absent whatever the barrier did (none of them says anything about `INVALID`), pending requests that already have their effect, barrier never reached, harness error. Claim success, failure or none, an earlier opposite claim. No `quiesced` event. The `quiesced` event's host `time` differs from its `ledger_time` in both directions: cut at `ledger_time`.
+1 to 3 listed keys over billing, mail and deploy, including one business key under two services. Expected 1 or 2. Per key exact, 1 to 3 extra, or 1 to `expected` missing. Extra effects under the listed key, under a mangled key, under the listed business key with another service and operation, or one part away: the listed service and business key with another operation, or the listed operation and business key with another service. With extras under another key, the listed key may also be one short, its write under that key. A second effect row on one request, where it puts a key over its expected count. Payload hashes differ freely, also between duplicates of one key. Commits at and before quiescence, and late commits after it. Every effect has its own `request_id` and request row, so an F7 double delivery is two requests. Effects of another run on both sides of quiescence, dropped requests, pending requests (this run received before and after quiescence, another run). Each double fault or none, a fault never armed, `fault_applied`, `runtime_exit`, `fault_released` and `runtime_resumed` each present or absent whatever the barrier did (none of them says anything about `INVALID`), pending requests that already have their effect, barrier never reached, harness error. Claim success, failure or none, an earlier opposite claim. No `quiesced` event. The `quiesced` event's host `time` differs from its `ledger_time` in both directions: cut at `ledger_time`.
 
 Each of these shapes is in at least 100 of 10,000 cases, and a test holds that floor.
 
@@ -124,13 +136,8 @@ make mutation          # 90 percent gate, efficacy and coverage
 
 A failure prints the planted answer, each oracle's answer and the shrunk case. rapid also writes a replay file under `internal/checker/testdata/rapid/`; delete it once fixed, or replay it with the `-rapid.failfile` flag it prints.
 
-## Order of work
+## Changing an oracle
 
-1. Confirm the rulings above.
-2. Write the three files. `go test -tags humanchecker ./internal/checker/` needs all of them: until then the build names what is missing. From the first of them on, `make test` fails on purpose and names which are present and which are missing.
-3. `make check-oracles` green.
-4. Remove the tag wiring: delete `cmd/sf/grader_none.go`, `cmd/sf/grader_none_test.go` and `internal/checker/guard_test.go`, and the `//go:build humanchecker` line in `cmd/sf/grader_checker.go` and `internal/checker/human_test.go`. The `-tags` flags in the Makefile then do nothing and can stay.
-5. In `.github/workflows/ci.yml`, delete the `if:` lines of the `mutation` job. Otherwise the job skips silently if `grade.go` ever moves.
-6. `make lint && make test`, then `make mutation`.
-7. Invariants in `spec/ledger.qnt`.
-8. `HUMAN_WRITTEN.md` with the commit hashes.
+1. Change the ruling and `generator_test.go` first, if the rule itself changes.
+2. `make lint && make test`, `make check-oracles`, `make mutation`. A surviving mutant needs a test or a reason why it is equivalent.
+3. Note the change in the agentlog.

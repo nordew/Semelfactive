@@ -1,5 +1,7 @@
 # Phase 3 log, agent half
 
+The first paragraph below describes the first half. The last section records how the phase was closed.
+
 The phase is not done: the three oracles and the invariants are not written. `make check-oracles` and `make mutation` fail to build until they are. CI has not run.
 
 ## Produced
@@ -115,3 +117,45 @@ After the review fixes: `go test -race -count=1 ./...` passes (300 passed, 0 fai
 - The mutation run on `internal/checker` itself, and its duration.
 - Analyzers on the tagged files: they stop at the type errors.
 - The CI `mutation` job on a runner.
+
+## Closing the phase, 2026-12-28
+
+The owner decided that agents write the four reserved files, and confirmed the rulings. The plan's answer to objection 9.2 ("the builder types the grading code by hand") no longer holds and the write-up must say so.
+
+- Three agents wrote one oracle each, without reading each other's code or the generator. All three gave the planted answer on 10,000 cases.
+- Removed the `humanchecker` build tag, the stub grader, its test and the guard test. `make test` now runs the differential test, `sf` grades with `grade.go`, and the CI `mutation` job always runs.
+- Added five fixture runs in `cmd/sf/testdata/tag` with verdicts derived from plan 6.5 before the first run. All matched.
+- Mutation on `internal/checker`: 91.14 percent (72 of 79) before new tests, 97.47 percent (77 of 79) after `malformed_test.go`, coverage 100. The two survivors are equivalent: `10 * time.Second` to `10 / time.Second` makes `porcTimeout` 0, which Porcupine reads as no limit, and every history here terminates; `expected[k] += 0` to `-= 0` is the same value.
+- `grade.go` accepts a task that lists a key twice or expects 0, and a history without run_id or fault. `oracle_porcupine.go` refuses them. The readers and the task loader are what keep such input out of `grade.go`.
+- `spec/ledger.qnt`: seven invariants, each shown failing under a matching break of the model. `make spec` is random simulation (1,000,000 traces of 30 steps, about 35 s), not a proof. `quint verify` needs Java, which was not installed, so it was not run. `spec` is not in CI: it has not been tried on a runner and fetches from npm and GitHub on first use.
+
+### Failed on the way
+
+- A backup of `cmd/sf/grade.go` overwrote the backup of `internal/checker/grade.go`, which was untracked, and the restore wrote the wrong file over it. It was rewritten from its earlier printout in the same session and matches the original sha1 `c4f6a6a936f4465fdaf444f686849daa902b5389`.
+- The first `refused` fixture held a committed effect, so it stayed refused with the `quiesced` check removed. It now has no effect.
+
+### Open for phase 4
+
+The `duplicate_delivery` fault plan of the double is still there. With F7 injected by a hop, the harness must decide who writes `barrier_reached`.
+
+## Review of the closing work, 2026-12-28
+
+No oracle gave a wrong verdict on input it was meant for. Fixed:
+
+- The readers took values Postgres cannot hold as written, and the SQL oracle then disagreed with the Go ones: a commit 400 ns after `ledger_time` (SQL said OK, the others refused), a `request_id` that is no uuid or differs only in case, a NUL, `expected` above int32. The readers now refuse all of these and the writers cut times to the microsecond. The oracles are unchanged.
+- Five broken graders passed all 10,000 cases: keyed without op, keyed without service (in `grade.go`), SQL keyed without op, one effect counted per request, `count(DISTINCT request_id)`. The generator now moves writes one part away from their key and writes second rows on a request. All five are caught.
+- `spec/ledger.qnt`: three invariants on what the faults do, and the ledger clock now moves only when idle and at quiescence, so a commit at `ledger_time` is reachable and `<` fails.
+- The Porcupine oracle was rewritten by its author. Mutation: 98.59 percent (70 of 71), coverage 100. The one survivor is `porcTimeout`, equivalent as above. The row limit got a test at 20,000 and 20,001.
+- Fixtures have one timeline and `barrier_at` where the barrier was reached. `grader_checker.go` is gone.
+
+### Failed on the way
+
+- New generator shapes made the shrink tests flaky twice: a single stray row is a smaller counterexample than the duplicate they assert, and a lost key with its write moved cannot be shrunk into a duplicate. A moved write is now an option of a duplicate, and a second row is drawn last, only where it puts a key over. 500 repeats pass.
+- The first `<` check of the spec passed, because settling also took a tick.
+
+## Second half of the review, 2026-12-28
+
+- The history row "request id outside barrier_reached" used `x`, which the uuid rule refused first, so it no longer covered its own rule. It has a canonical uuid now.
+- Two shapes never reached an oracle: two rows of one request with expected 2 (OK), and one write under a wrong business_key, op or service (ruling S2, DUPLICATE and LOST). `internal/checker/fixed_test.go` runs them through all three. All agree with the brief.
+- A NUL in a harness error made `history.Writer` refuse `run_end`, which left an unreadable run and no matrix for its tag. The Writer now replaces it with U+FFFD in `Error` only. An error too long for a 64 KiB line is still refused.
+- The brief names two limits that give no wrong verdict: 20,000 effect rows for Porcupine, about 2,700 bytes of business_key for the SQL test harness.

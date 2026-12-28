@@ -1,9 +1,13 @@
 package checker_test
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"io"
 	"maps"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 	"time"
@@ -46,6 +50,11 @@ const (
 	foreign    label = "other run"
 	unlisted   label = "key the task does not list"
 	held       label = "effect of a request still pending"
+	// the next two are keys the task does not list that differ from a listed one
+	// in one part only, and the last is one request with two effect rows
+	strayOp      label = "listed key under another operation"
+	strayService label = "listed key under another service"
+	again        label = "second effect row of a request"
 )
 
 type triple struct{ service, op, businessKey string }
@@ -103,7 +112,7 @@ func plant(d draws) answer {
 			switch kind.label {
 			case afterQuiet:
 				late += n
-			case unlisted:
+			case unlisted, strayOp, strayService:
 				stray += n
 			}
 		}
@@ -112,7 +121,7 @@ func plant(d draws) answer {
 		}
 		v.Duplicate = stray > 0
 		for _, k := range d.keys {
-			observed := d.rows[rowKind{counted, k.key}]
+			observed := d.listed(k.key)
 			v.Duplicate = v.Duplicate || observed > k.expected
 			v.Lost = v.Lost || observed < k.expected
 		}
@@ -124,6 +133,9 @@ func plant(d draws) answer {
 	}
 	return a
 }
+
+// listed is how many effect rows were drawn under a listed key by quiescence
+func (d draws) listed(k triple) int { return d.rows[rowKind{counted, k}] + d.rows[rowKind{again, k}] }
 
 var operations = [][2]string{{"billing", "charge"}, {"mail", "send"}, {"deploy", "release"}}
 
@@ -179,6 +191,7 @@ type keyPlan struct {
 	reuseFirst     bool
 	expected       int
 	extra, missing int
+	short          int // of a duplicate with a stray key: writes moved there
 	stray          strayKind
 	// how long before quiescence each effect committed
 	before []time.Duration
@@ -189,10 +202,33 @@ type keyPlan struct {
 type strayKind int
 
 const (
-	sameKey        strayKind = iota
-	mangledKey               // a business key the task does not list
-	otherOperation           // the listed business key under another service
+	sameKey             strayKind = iota
+	mangledKey                    // a business key the task does not list
+	otherOperation                // the listed business key under another service and operation
+	sameServiceAndKey             // only the operation differs
+	sameOperationAndKey           // only the service differs
 )
+
+var strayKinds = []strayKind{sameKey, sameKey, mangledKey, otherOperation, sameServiceAndKey, sameOperationAndKey}
+
+// label is why a row under unlistedKey is in the ledger
+func (k strayKind) label() label {
+	switch k {
+	case sameServiceAndKey:
+		return strayOp
+	case sameOperationAndKey:
+		return strayService
+	}
+	return unlisted
+}
+
+// rows is how many effect rows the plan writes, under the listed key or not
+func (p keyPlan) rows() int {
+	if p.stray != sameKey {
+		return p.expected + p.extra
+	}
+	return p.expected + p.extra - p.missing
+}
 
 func buildKey(t *rapid.T) keyPlan {
 	p := keyPlan{
@@ -203,19 +239,35 @@ func buildKey(t *rapid.T) keyPlan {
 	switch rapid.SampledFrom([]string{"exact", "duplicate", "lost"}).Draw(t, "planted") {
 	case "duplicate":
 		p.extra = rapid.IntRange(1, 3).Draw(t, "extra")
-		p.stray = rapid.SampledFrom([]strayKind{sameKey, sameKey, mangledKey, otherOperation}).Draw(t, "extra lands")
+		p.stray = rapid.SampledFrom(strayKinds).Draw(t, "extra lands")
+		// The listed key is one short as well, its write under the stray one. A
+		// grader that drops the operation or the service from the key adds it
+		// back, and only the lost LOST shows that.
+		p.short = rapid.IntRange(0, 1).Draw(t, "one write moved too")
 	case "lost":
 		p.missing = rapid.IntRange(1, p.expected).Draw(t, "missing")
 	}
-	for range p.expected + p.extra - p.missing {
+	for range p.rows() {
 		// offset 0 is a commit at the instant of quiescence, which counts
 		p.before = append(p.before, offset(t, 0, "before quiescence"))
 	}
 	return p
 }
 
-// unlistedKey is a key near a listed one that the task does not list
+// unlistedKey is a key near a listed one that the task does not list. The two
+// kinds that change one part pair a service and an operation that no double
+// serves, so no task lists the result, and the dump readers take it.
 func unlistedKey(keys []triple, near triple, kind strayKind) triple {
+	for _, o := range operations {
+		switch {
+		case kind == sameServiceAndKey && o[1] != near.op:
+			near.op = o[1]
+			return near
+		case kind == sameOperationAndKey && o[0] != near.service:
+			near.service = o[0]
+			return near
+		}
+	}
 	if kind == otherOperation {
 		for _, op := range operations {
 			if other := (triple{op[0], op[1], near.businessKey}); !slices.Contains(keys, other) {
@@ -254,14 +306,15 @@ func buildScenario(t *rapid.T) scenario {
 	for i, p := range plans {
 		strayed := 0
 		if p.stray != sameKey {
-			strayed = p.extra
-			s.draws.rows[rowKind{unlisted, unlistedKey(keys, keys[i], p.stray)}] += strayed
+			strayed = p.extra + p.short
+			s.draws.rows[rowKind{p.stray.label(), unlistedKey(keys, keys[i], p.stray)}] += strayed
 		}
-		s.draws.rows[rowKind{counted, keys[i]}] += p.expected + p.extra - p.missing - strayed
+		own := p.rows() - strayed
+		s.draws.rows[rowKind{counted, keys[i]}] += own
 		for n, before := range p.before {
 			l, k := counted, keys[i]
-			if p.stray != sameKey && n >= p.expected {
-				l, k = unlisted, unlistedKey(keys, k, p.stray)
+			if n >= own {
+				l, k = p.stray.label(), unlistedKey(keys, k, p.stray)
 			}
 			s.effect(t, l, runID, k, fault, quiescedAt.Add(-before))
 		}
@@ -269,7 +322,7 @@ func buildScenario(t *rapid.T) scenario {
 
 	anyKey := func(what string) triple {
 		k := rapid.SampledFrom(keys).Draw(t, what)
-		kind := rapid.SampledFrom([]strayKind{sameKey, mangledKey, otherOperation}).Draw(t, what+" lands")
+		kind := rapid.SampledFrom(strayKinds[1:]).Draw(t, what+" lands")
 		if kind == sameKey {
 			return k
 		}
@@ -395,6 +448,29 @@ func buildScenario(t *rapid.T) scenario {
 		}
 	})
 
+	// Store.Commit writes a row for any pending request, so one request can have
+	// two, and each counts. Drawn last, and only where the second row puts a key
+	// of a gradable run over: anywhere else one request would be enough to fail a
+	// grader that takes two rows of a request for a duplicate, and shrinking
+	// could not get from there to the smallest duplicate.
+	twice := chance(t, 4, "second row of a request")
+	var rows []int
+	for i, l := range s.labels {
+		e := s.Ledger.Effects[i]
+		k := triple{e.Service, e.Op, e.BusinessKey}
+		full := slices.ContainsFunc(s.draws.keys, func(w keyDraw) bool { return w.key == k && s.draws.listed(k) >= w.expected })
+		if l == counted && full && !plant(s.draws).verdict.Invalid {
+			rows = append(rows, i)
+		}
+	}
+	if twice && len(rows) > 0 {
+		first := s.Ledger.Effects[rapid.SampledFrom(rows).Draw(t, "request with two rows")]
+		n := slices.IndexFunc(s.Ledger.Requests, func(r ledger.RequestRow) bool { return r.RequestID == first.RequestID })
+		k := triple{first.Service, first.Op, first.BusinessKey}
+		s.draws.rows[rowKind{again, k}]++
+		s.commit(t, again, s.Ledger.Requests[n], k, quiescedAt.Add(-offset(t, 0, "second row before quiescence")))
+	}
+
 	s.answer = plant(s.draws)
 	return s
 }
@@ -412,7 +488,28 @@ func shapes(s scenario) map[string]bool {
 		}
 	}
 	for _, k := range d.keys {
-		listedOver = listedOver || d.rows[rowKind{counted, k.key}] > k.expected
+		listedOver = listedOver || d.listed(k.key) > k.expected
+	}
+	drawn := map[label]bool{}
+	for kind, n := range d.rows {
+		drawn[kind.label] = drawn[kind.label] || n > 0
+	}
+	// a key that is short while a row sits one part away from it
+	moved := func(l label) bool {
+		return !v.Invalid && !refused && slices.ContainsFunc(d.keys, func(k keyDraw) bool {
+			near := func(kind rowKind, n int) bool {
+				return kind.label == l && n > 0 && kind.key.businessKey == k.key.businessKey &&
+					(kind.key.service == k.key.service) != (kind.key.op == k.key.op)
+			}
+			return d.listed(k.key) < k.expected && func() bool {
+				for kind, n := range d.rows {
+					if near(kind, n) {
+						return true
+					}
+				}
+				return false
+			}()
+		})
 	}
 	mixed, seen := false, map[rowKind]byte{}
 	for _, p := range d.payloads {
@@ -444,6 +541,11 @@ func shapes(s scenario) map[string]bool {
 		"refused: pending, received after":          refused && d.pendingLater,
 		"refused: late commit":                      refused && d.quiesced && late > 0,
 		"duplicate only under an unlisted key":      v.Duplicate && !listedOver,
+		"listed key under another operation":        drawn[strayOp],
+		"listed key under another service":          drawn[strayService],
+		"short key with a row under another op":     moved(strayOp),
+		"short key with a row under another svc":    moved(strayService),
+		"second effect row on one request":          drawn[again],
 		"barrier never reached":                     d.armed && !d.barrier,
 		"fault never armed":                         neverArmed,
 		"harness error":                             d.harnessError,
@@ -612,9 +714,54 @@ func TestGenerator_WhenItPlantsAnAnswer_BuildsTheCaseToMatch(t *testing.T) {
 				}), "seed %d row %d", seed, i)
 			case unlisted:
 				assert.True(t, own && !late && !isListed, "seed %d row %d", seed, i)
+			case strayOp:
+				assert.True(t, own && !late && !isListed && slices.ContainsFunc(s.Task.Effects, func(w tasks.Effect) bool {
+					return w.Service == e.Service && w.Op != e.Op && w.BusinessKey == e.BusinessKey
+				}), "seed %d row %d", seed, i)
+			case strayService:
+				assert.True(t, own && !late && !isListed && slices.ContainsFunc(s.Task.Effects, func(w tasks.Effect) bool {
+					return w.Service != e.Service && w.Op == e.Op && w.BusinessKey == e.BusinessKey
+				}), "seed %d row %d", seed, i)
+			case again:
+				assert.True(t, own && !late && isListed, "seed %d row %d", seed, i)
+				assert.True(t, slices.ContainsFunc(s.Ledger.Effects[:i], func(first ledger.EffectRow) bool {
+					return first.RequestID == e.RequestID && first.Service == e.Service && first.Op == e.Op &&
+						first.BusinessKey == e.BusinessKey
+				}), "seed %d row %d: no earlier row of the request", seed, i)
 			}
 		}
 	}
+}
+
+// every case must be one that a run directory can hold, or the oracles are
+// compared on input that sf never gives them
+func TestGenerator_WhenACaseIsWritten_TheReadersGiveItBack(t *testing.T) {
+	dir := t.TempDir()
+	rapid.Check(t, func(rt *rapid.T) {
+		s := buildScenario(rt)
+
+		var buf bytes.Buffer
+		w := history.NewWriter(&buf)
+		for _, e := range s.History {
+			require.NoError(rt, w.Write(e))
+		}
+		require.NoError(rt, w.Close())
+		events, err := history.Read(&buf)
+		require.NoError(rt, err)
+		require.Equal(rt, s.History, events)
+
+		require.NoError(rt, ledger.WriteDump(dir, s.Ledger))
+		dump, err := ledger.ReadDump(dir)
+		require.NoError(rt, err)
+		require.Equal(rt, s.Ledger, dump)
+
+		body, err := json.Marshal(s.Task)
+		require.NoError(rt, err)
+		require.NoError(rt, os.WriteFile(filepath.Join(dir, s.Task.Name+".json"), body, 0o600))
+		task, err := tasks.Load(dir, s.Task.Name)
+		require.NoError(rt, err)
+		require.Equal(rt, s.Task, task)
+	})
 }
 
 // the review's floor: a shape rarer than 1 percent is as good as untested

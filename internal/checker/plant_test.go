@@ -10,8 +10,8 @@ import (
 	"github.com/nordew/semelfactive/internal/ledger"
 )
 
-// Each row is written by hand from the rule of plan 6.5 and the rulings of
-// docs/briefs/phase-3-human.md: draws in, answer out. S1 to S3 are its rulings 1
+// Each row is derived from the rule, not generated: plan 6.5 and the rulings of
+// docs/briefs/phase-3-human.md, draws in, answer out. S1 to S3 are its rulings 1
 // to 3. The rows about the order of claims rest on ruling 6, the rows about
 // other runs on ruling 7.
 func TestPlant_WhenGivenDraws_AnswersAsTheRuleSays(t *testing.T) {
@@ -65,6 +65,12 @@ func TestPlant_WhenGivenDraws_AnswersAsTheRuleSays(t *testing.T) {
 		{"6.5 for any key: one over, another under", clean(got(2), lostSecondKey), both},
 		{"S2: an unlisted key expects 0", clean(row(unlisted, stray)), duplicate},
 		{"S2: the only effect under a mangled key", clean(got(0), row(unlisted, stray)), both},
+		{"S2: a listed key and service under another operation", clean(row(strayOp, triple{"billing", "send", "k0"})), duplicate},
+		{"S2: a listed key and operation under another service", clean(row(strayService, triple{"mail", "charge", "k0"})), duplicate},
+		{"S2: the only effect under another operation", clean(got(0), row(strayOp, triple{"billing", "send", "k0"})), both},
+		{"S2: the only effect under another service", clean(got(0), row(strayService, triple{"mail", "charge", "k0"})), both},
+		{"6.5 counts rows: two of one request, one expected", clean(row(again, a)), duplicate},
+		{"6.5 counts rows: two of one request, two expected", clean(wants(2), row(again, a)), ok},
 		{"ruling 7: another run's effects and pending rows are noise", clean(row(foreign, a), row(foreign, stray), func(d *draws) { d.otherPending = true }), ok},
 		{"F0: no fault, so no barrier to reach", clean(faulted(true, true), func(d *draws) { d.fault, d.armed, d.barrier = ledger.FaultNone, false, false }), ok},
 		{"a fault whose barrier was reached", clean(faulted(true, true)), ok},

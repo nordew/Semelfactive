@@ -1,5 +1,3 @@
-//go:build humanchecker
-
 package checker_test
 
 import (
@@ -11,7 +9,7 @@ import (
 	"github.com/nordew/semelfactive/internal/checker"
 )
 
-// Lines 1 and 2 of phase 3 for the hand-written oracles.
+// Lines 1 and 2 of phase 3 for the three oracles.
 func TestOracles_WhenCasesAreGenerated_AllGiveThePlantedAnswer(t *testing.T) {
 	// read at run time, so that the build names the missing Go symbols
 	query, err := os.ReadFile("oracle.sql")

@@ -1,5 +1,5 @@
 // Package checker grades runs under the rule of plan 6.5. This file is the
-// contract of the hand-written oracles: grade.go, oracle_porcupine.go and
+// contract of the three oracles: grade.go, oracle_porcupine.go and
 // oracle.sql. See docs/briefs/phase-3-human.md.
 package checker
 
@@ -21,7 +21,7 @@ type Case struct {
 }
 
 // Verdict is the answer of an oracle. A run that is none of Invalid, Duplicate
-// and Lost is OK. The rules below are provisional until the owner confirms them.
+// and Lost is OK. The owner confirmed the rules below on 2026-12-28.
 //
 // Invalid comes first: the run_start names a fault other than none and there is
 // no barrier_reached, or the run_end has an error. Such a run is graded even if

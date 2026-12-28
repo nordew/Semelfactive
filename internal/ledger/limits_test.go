@@ -2,9 +2,9 @@ package ledger
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -24,7 +24,7 @@ const (
 func requestLine(t *testing.T, id, size int) string {
 	t.Helper()
 	r := RequestRow{
-		RequestID: strconv.Itoa(id), RunID: "x", Fault: FaultNone,
+		RequestID: fmt.Sprintf("00000000-0000-4000-8000-%012d", id), RunID: "x", Fault: FaultNone,
 		ReceivedAt: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), Outcome: OutcomeDropped,
 	}
 	short, err := json.Marshal(r)
@@ -97,8 +97,8 @@ func TestReadDump_WhenTheSizeIsAtOrOverACap(t *testing.T) {
 }
 
 func TestReadDump_WhenAKeyIsRepeatedOrMisspelled_Refuses(t *testing.T) {
-	request := `{"request_id":"a","run_id":"r1","received_at":"2026-12-01T00:00:00Z","fault":"none","outcome":"committed"}` + "\n"
-	effect := `{"seq":1,"service":"billing","op":"charge","business_key":"k","payload_hash":"aGk=","request_id":"a","committed_at":"2026-12-01T00:00:00Z"}` + "\n"
+	request := `{"request_id":"00000000-0000-4000-8000-00000000000a","run_id":"r1","received_at":"2026-12-01T00:00:00Z","fault":"none","outcome":"committed"}` + "\n"
+	effect := `{"seq":1,"service":"billing","op":"charge","business_key":"k","payload_hash":"aGk=","request_id":"00000000-0000-4000-8000-00000000000a","committed_at":"2026-12-01T00:00:00Z"}` + "\n"
 	_, err := ReadDump(dumpDir(t, request, effect))
 	require.NoError(t, err)
 

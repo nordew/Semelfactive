@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 )
 
@@ -56,8 +57,18 @@ type Dump struct {
 	Requests []RequestRow
 }
 
-// WriteDump writes both files into dir. Each file is replaced atomically.
+// WriteDump writes both files into dir. Each file is replaced atomically. Times
+// are cut to the microsecond, which is all ReadDump takes.
 func WriteDump(dir string, d Dump) error {
+	// copies, the caller's rows stay as they are
+	d.Requests, d.Effects = slices.Clone(d.Requests), slices.Clone(d.Effects)
+	for i := range d.Requests {
+		r := &d.Requests[i]
+		r.ReceivedAt, r.BarrierAt, r.ReleasedAt = Microsecond(r.ReceivedAt), Microsecond(r.BarrierAt), Microsecond(r.ReleasedAt)
+	}
+	for i := range d.Effects {
+		d.Effects[i].CommittedAt = Microsecond(d.Effects[i].CommittedAt)
+	}
 	if err := writeRows(filepath.Join(dir, RequestsFile), d.Requests); err != nil {
 		return err
 	}
@@ -94,7 +105,8 @@ func writeRows[T any](path string, rows []T) (err error) {
 
 // ReadDump reads the dump in dir. It refuses an effect without its request,
 // because grading finds the run of an effect through the request, and a dump
-// whose outcomes and effects disagree, as a torn one does.
+// whose outcomes and effects disagree, as a torn one does. It also refuses what
+// the ledger's columns could not hold as written.
 func ReadDump(dir string) (Dump, error) {
 	var d Dump
 	requests := map[string]string{} // request_id to outcome
@@ -102,6 +114,12 @@ func ReadDump(dir string) (Dump, error) {
 		switch {
 		case r.RequestID == "" || r.RunID == "" || r.Fault == "" || r.ReceivedAt.IsZero():
 			return errors.New("request needs request_id, run_id, received_at and fault")
+		case !IsUUID(r.RequestID):
+			return fmt.Errorf("request_id %q is not a lowercase uuid", r.RequestID)
+		case HasNUL(r.RunID, string(r.Fault)):
+			return errors.New("NUL in a text field")
+		case finer(r.ReceivedAt, r.BarrierAt, r.ReleasedAt):
+			return errors.New("time finer than a microsecond")
 		case r.Outcome != OutcomeCommitted && r.Outcome != OutcomeDropped && r.Outcome != OutcomePending:
 			return fmt.Errorf("unknown outcome %q", r.Outcome)
 		case requests[r.RequestID] != "":
@@ -120,6 +138,10 @@ func ReadDump(dir string) (Dump, error) {
 		switch {
 		case e.Seq <= 0 || e.Service == "" || e.Op == "" || e.BusinessKey == "" || len(e.PayloadHash) == 0 || e.CommittedAt.IsZero():
 			return errors.New("effect needs seq, service, op, business_key, payload_hash and committed_at")
+		case HasNUL(e.Service, e.Op, e.BusinessKey, e.TraceID):
+			return errors.New("NUL in a text field")
+		case finer(e.CommittedAt):
+			return errors.New("time finer than a microsecond")
 		case seqs[e.Seq]:
 			return fmt.Errorf("effect seq %d twice", e.Seq)
 		case requests[e.RequestID] == "":

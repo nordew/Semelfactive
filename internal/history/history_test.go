@@ -119,7 +119,7 @@ func TestRead_WhenTheFileIsBad_NamesTheLine(t *testing.T) {
 		{name: "arm outside run_start", in: wrongField("runtime_exit", `,"arm":"direct"`), want: history.ErrEvent, at: "line 3:"},
 		{name: "fault on another event", in: wrongField("runtime_exit", `,"fault":"kill_post"`), want: history.ErrEvent, at: "line 3:"},
 		{name: "delay outside fault_armed", in: wrongField("runtime_exit", `,"delay_ms":1`), want: history.ErrEvent, at: "line 3:"},
-		{name: "request id outside barrier_reached", in: wrongField("runtime_exit", `,"request_id":"x"`), want: history.ErrEvent, at: "line 3:"},
+		{name: "request id outside barrier_reached", in: wrongField("runtime_exit", `,"request_id":"00000000-0000-4000-8000-000000000001"`), want: history.ErrEvent, at: "line 3:"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

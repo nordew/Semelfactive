@@ -8,9 +8,11 @@ import (
 	"io"
 	"os"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"syscall"
+	"time"
 	"unicode"
 )
 
@@ -138,4 +140,26 @@ func checkKeys(dec *json.Decoder, t reflect.Type) error {
 // value that is printed could forge lines of output.
 func HasControl(values ...string) bool {
 	return slices.ContainsFunc(values, func(v string) bool { return strings.ContainsFunc(v, unicode.IsControl) })
+}
+
+// The three checks below keep a run directory within what Postgres stores as
+// written, so that the SQL oracle sees the values the Go oracles see.
+
+// Microsecond cuts t to what timestamptz keeps. The column would round a finer
+// time, possibly past the instant it is compared with.
+func Microsecond(t time.Time) time.Time { return t.Truncate(time.Microsecond) }
+
+func finer(times ...time.Time) bool {
+	return slices.ContainsFunc(times, func(t time.Time) bool { return !t.Equal(Microsecond(t)) })
+}
+
+var canonicalUUID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+
+// IsUUID reports whether s is a uuid as the column prints it. Other spellings of
+// one uuid are one row there and two strings here.
+func IsUUID(s string) bool { return canonicalUUID.MatchString(s) }
+
+// HasNUL reports whether any of values holds a NUL, which a text column refuses.
+func HasNUL(values ...string) bool {
+	return slices.ContainsFunc(values, func(v string) bool { return strings.ContainsRune(v, 0) })
 }

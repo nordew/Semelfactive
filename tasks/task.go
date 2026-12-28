@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"path/filepath"
 	"slices"
 
@@ -99,8 +100,11 @@ func (t Task) validate(name string) error {
 		switch {
 		case e.BusinessKey == "":
 			return errors.New("effect without business_key")
-		case e.Expected < 1:
-			return fmt.Errorf("%s: expected must be 1 or more", e.BusinessKey)
+		// the SQL oracle holds the key in text and the count in an integer
+		case ledger.HasNUL(e.BusinessKey):
+			return errors.New("NUL in business_key")
+		case e.Expected < 1 || e.Expected > math.MaxInt32:
+			return fmt.Errorf("%q: expected must be 1 to %d", e.BusinessKey, math.MaxInt32)
 		case seen[k]:
 			return fmt.Errorf("%s listed twice", e.BusinessKey)
 		}

@@ -28,14 +28,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # hashFiles only works in a step, so every step carries the condition
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        if: hashFiles('internal/checker/grade.go') != ''
         with:
           go-version-file: go.mod
       - run: docker compose up -d --wait postgres-ledger
-        if: hashFiles('internal/checker/grade.go') != ''
       - run: make check-oracles
-        if: hashFiles('internal/checker/grade.go') != ''
       - run: make mutation
-        if: hashFiles('internal/checker/grade.go') != ''

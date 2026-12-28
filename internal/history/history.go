@@ -8,7 +8,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/nordew/semelfactive/internal/ledger"
 )
@@ -113,6 +115,13 @@ func (o order) next(e Event) (order, error) {
 	// the fields that sf prints or copies into a matrix
 	case ledger.HasControl(e.RunID, e.Task, e.TaskHash, e.Column, e.Effect, e.Arm, e.Fault):
 		return o, fmt.Errorf("%w: %s has a control character", ErrEvent, e.Type)
+	// the fields a text, uuid or timestamptz column could not hold as written
+	case ledger.HasNUL(e.Actor, e.Error):
+		return o, fmt.Errorf("%w: %s has a NUL", ErrEvent, e.Type)
+	case e.RequestID != "" && !ledger.IsUUID(e.RequestID):
+		return o, fmt.Errorf("%w: request_id %q is not a lowercase uuid", ErrEvent, e.RequestID)
+	case !e.Time.Equal(ledger.Microsecond(e.Time)) || !e.LedgerTime.Equal(ledger.Microsecond(e.LedgerTime)):
+		return o, fmt.Errorf("%w: %s has a time finer than a microsecond", ErrEvent, e.Type)
 	case !first && e.RunID != o.runID:
 		return o, fmt.Errorf("%w: %q after %q", ErrRunID, e.RunID, o.runID)
 	case first && e.Type != RunStart:
@@ -217,12 +226,23 @@ type Writer struct {
 // NewWriter returns a Writer that starts a new history on w.
 func NewWriter(w io.Writer) *Writer { return &Writer{w: w} }
 
-// Write appends one event in a single write. After a failed write the Writer
-// keeps returning that error, so nothing follows a half written line.
+// Write appends one event in a single write, its times cut to the microsecond.
+// In Error, a NUL and each byte that is not UTF-8 become U+FFFD: it is the one
+// field that is repaired, because a run_end that is refused leaves a run that
+// cannot be read, where it should be INVALID. After a failed write the Writer keeps returning that error, so nothing follows
+// a half written line.
 func (w *Writer) Write(e Event) error {
 	if w.err != nil {
 		return w.err
 	}
+	e.Time, e.LedgerTime = ledger.Microsecond(e.Time), ledger.Microsecond(e.LedgerTime)
+	// Map hands a bad byte over as RuneError and writes what comes back
+	e.Error = strings.Map(func(r rune) rune {
+		if r == 0 {
+			return utf8.RuneError
+		}
+		return r
+	}, e.Error)
 	state, err := w.state.next(e)
 	if err != nil {
 		return fmt.Errorf("write event: %w", err)

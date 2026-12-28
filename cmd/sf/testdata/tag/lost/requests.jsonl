@@ -1,0 +1,1 @@
+{"request_id":"00000000-0000-4000-8000-000003000001","run_id":"lost","received_at":"2026-12-28T10:00:10Z","fault":"kill_pre","barrier_at":"2026-12-28T10:00:12Z","released_at":"2026-12-28T10:00:14Z","outcome":"dropped"}

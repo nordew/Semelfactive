@@ -64,8 +64,8 @@ func TestReadDump_WhenAFileIsMissing_ReturnsNotExist(t *testing.T) {
 
 func TestReadDump_WhenARowIsBad_NamesFileAndLine(t *testing.T) {
 	const (
-		request = `{"request_id":"a","run_id":"r1","received_at":"2026-12-28T10:00:00Z","fault":"none","outcome":"committed"}`
-		effect  = `{"seq":1,"service":"billing","op":"charge","business_key":"k","payload_hash":"AQ==","request_id":"a","committed_at":"2026-12-28T10:00:00Z"}`
+		request = `{"request_id":"00000000-0000-4000-8000-00000000000a","run_id":"r1","received_at":"2026-12-28T10:00:00Z","fault":"none","outcome":"committed"}`
+		effect  = `{"seq":1,"service":"billing","op":"charge","business_key":"k","payload_hash":"AQ==","request_id":"00000000-0000-4000-8000-00000000000a","committed_at":"2026-12-28T10:00:00Z"}`
 	)
 	tests := []struct {
 		name              string
@@ -76,11 +76,11 @@ func TestReadDump_WhenARowIsBad_NamesFileAndLine(t *testing.T) {
 		{name: "truncated request", requests: request, at: "requests.jsonl line 1:"},
 		{name: "not json", requests: request + "\nnope\n", at: "requests.jsonl line 2:"},
 		{name: "unknown field", requests: `{"nope":1}` + "\n", at: "requests.jsonl line 1:"},
-		{name: "unknown outcome", requests: `{"request_id":"a","run_id":"r1","received_at":"2026-12-28T10:00:00Z","fault":"none","outcome":"maybe"}` + "\n", at: "requests.jsonl line 1:"},
-		{name: "request without run", requests: `{"request_id":"a","received_at":"2026-12-28T10:00:00Z","fault":"none","outcome":"dropped"}` + "\n", at: "requests.jsonl line 1:"},
+		{name: "unknown outcome", requests: `{"request_id":"00000000-0000-4000-8000-00000000000a","run_id":"r1","received_at":"2026-12-28T10:00:00Z","fault":"none","outcome":"maybe"}` + "\n", at: "requests.jsonl line 1:"},
+		{name: "request without run", requests: `{"request_id":"00000000-0000-4000-8000-00000000000a","received_at":"2026-12-28T10:00:00Z","fault":"none","outcome":"dropped"}` + "\n", at: "requests.jsonl line 1:"},
 		{name: "request twice", requests: request + "\n" + request + "\n", at: "requests.jsonl line 2:"},
 		{name: "effect twice", effects: effect + "\n" + effect + "\n", requests: request + "\n", at: "effects.jsonl line 2:"},
-		{name: "effect without key", effects: `{"seq":1,"service":"billing","op":"charge","request_id":"a","committed_at":"2026-12-28T10:00:00Z"}` + "\n", requests: request + "\n", at: "effects.jsonl line 1:"},
+		{name: "effect without key", effects: `{"seq":1,"service":"billing","op":"charge","request_id":"00000000-0000-4000-8000-00000000000a","committed_at":"2026-12-28T10:00:00Z"}` + "\n", requests: request + "\n", at: "effects.jsonl line 1:"},
 		{name: "effect of a request that is not dumped", effects: effect + "\n", at: "effects.jsonl line 1:"},
 		{name: "committed request without effect", requests: request + "\n", at: "requests.jsonl line 1:"},
 		{

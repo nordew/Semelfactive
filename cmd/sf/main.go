@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+
+	"github.com/nordew/semelfactive/internal/checker"
 )
 
 func main() {
@@ -14,7 +16,7 @@ func main() {
 	}
 }
 
-func run(args []string) error { return dispatch(args, os.Stdout, handWritten()) }
+func run(args []string) error { return dispatch(args, os.Stdout, checker.Grade) }
 
 // dispatch is run with its output and its grader handed in
 func dispatch(args []string, out io.Writer, g grader) error {

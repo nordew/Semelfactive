@@ -59,7 +59,7 @@ func historyOfSize(t *testing.T, size int) string {
 	for size-b.Len() > lineCap {
 		e := event(history.BarrierReached, seq)
 		// half lines leave room for a last line of at least half a line
-		b.WriteString(jsonLine(t, &e, &e.RequestID, lineCap/2))
+		b.WriteString(jsonLine(t, &e, &e.Actor, lineCap/2))
 		seq++
 	}
 	end := event(history.RunEnd, seq)
@@ -150,7 +150,7 @@ func TestWriter_WhenACapWouldBeExceeded_WritesNothing(t *testing.T) {
 	// an event whose line is size bytes
 	sized := func(seq uint64, size int) history.Event {
 		e := event(history.BarrierReached, seq)
-		jsonLine(t, &e, &e.RequestID, size)
+		jsonLine(t, &e, &e.Actor, size)
 		return e
 	}
 

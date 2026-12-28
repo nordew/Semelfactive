@@ -8,7 +8,7 @@ Instructions for coding agents working in this repo.
 cmd/sf  cmd/sfgate  cmd/sfdouble
 internal/ledger      doubles' store and fault plans
 internal/history     event types, JSONL reader and writer
-internal/checker     grade.go (hand-written, under 300 lines), oracle_porcupine.go (hand-written), oracle.sql
+internal/checker     grade.go (under 300 lines), oracle_porcupine.go, oracle.sql
 internal/nemesis     docker and toxiproxy actions, run lifecycle
 internal/gateway     intent store, state machine, proxy, reconcilers, identity
 spec/                intent.qnt, ledger.qnt
@@ -26,12 +26,14 @@ Directories appear when the phase that needs them lands.
 
 ## Trust boundary
 
-A human writes these by hand. Agents never create or edit them:
+These are agent-written by the owner's decision of 2026-12-28 (`HUMAN_WRITTEN.md`):
 
 - `internal/checker/grade.go`
 - `internal/checker/oracle_porcupine.go`
 - `internal/checker/oracle.sql`
 - the invariants in `spec/ledger.qnt`
+
+A change to any of them needs `make check-oracles` and `make mutation` green, `make spec` for the spec, and a note in the phase's agentlog. Do not change two oracles from one reading of each other: their value is that they were written apart.
 
 ## Every phase
 
@@ -45,9 +47,9 @@ A human writes these by hand. Agents never create or edit them:
 - `make up` starts the stack and waits until every service is healthy.
 - `make down` stops it and deletes its data.
 - `make lint` runs the gofmt check, go vet and golangci-lint (v2.16.0).
-- `make check-oracles` runs the phase 3 check: `go test -tags humanchecker ./internal/checker/... -rapid.checks=10000`.
+- `make check-oracles` runs the phase 3 check: `go test -count=1 ./internal/checker/... -rapid.checks=10000`.
 - `make mutation` runs gremlins v0.10.2 on `internal/checker` with a 90 percent gate. Needs `make up`.
-- Build tag `humanchecker` wires in the hand-written oracles (`sf grade`, `sf rescore`, the differential test). Without it `sf grade` and `sf rescore` refuse to run. See `docs/briefs/phase-3-human.md`.
+- `make spec` typechecks `spec/ledger.qnt` and checks its invariants by random simulation (Quint 0.35.1 through `npx`, needs node). Not in CI.
 - `make test` runs `go test -race -count=1 ./...`. It needs `make up` first: the ledger and checker tests fail without `postgres-ledger` (DSN in `SF_LEDGER_DSN`).
 - `scripts/check-timeout-post.sh` commits one charge under `timeout_post` against the running stack and checks the ledger.
 
