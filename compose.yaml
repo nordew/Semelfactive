@@ -57,3 +57,27 @@ services:
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4010/ready"]
+
+  sfdouble:
+    build:
+      context: .
+      dockerfile: Dockerfile.sfdouble
+    # make up must not run an image built from older code
+    pull_policy: build
+    depends_on:
+      postgres-ledger:
+        condition: service_healthy
+    environment:
+      SF_LEDGER_DSN: postgres://ledger:ledger-local-only@postgres-ledger:5432/ledger
+      SF_SERVICE_ADDR: ":8080"
+      SF_CONTROL_ADDR: ":8081"
+      SF_MAX_HOLD: ${SF_MAX_HOLD:-10m}
+      SF_READ_BILLING: ${SF_READ_BILLING:-immediate}
+      SF_READ_MAIL: ${SF_READ_MAIL:-immediate}
+      SF_READ_DEPLOY: ${SF_READ_DEPLOY:-immediate}
+    ports:
+      - "127.0.0.1:${SF_DOUBLE_PORT:-55480}:8080"
+      - "127.0.0.1:${SF_DOUBLE_CONTROL_PORT:-55481}:8081"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "/sfdouble", "health"]

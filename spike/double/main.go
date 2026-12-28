@@ -65,7 +65,7 @@ func (d *double) routes() http.Handler {
 }
 
 func (d *double) tool(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(r.Body)
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 	if err != nil || !json.Valid(body) {
 		http.Error(w, "bad body", http.StatusBadRequest)
 		return
