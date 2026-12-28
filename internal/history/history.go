@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"sort"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -214,6 +215,9 @@ func ReadFile(path string) ([]Event, error) {
 	return events, nil
 }
 
+// cutMark ends an Error that was cut to fit its line
+const cutMark = " [cut]"
+
 // Writer appends events to a history. Write refuses what Read would refuse,
 // Close a history that Read would find incomplete.
 type Writer struct {
@@ -229,8 +233,9 @@ func NewWriter(w io.Writer) *Writer { return &Writer{w: w} }
 // Write appends one event in a single write, its times cut to the microsecond.
 // In Error, a NUL and each byte that is not UTF-8 become U+FFFD: it is the one
 // field that is repaired, because a run_end that is refused leaves a run that
-// cannot be read, where it should be INVALID. After a failed write the Writer keeps returning that error, so nothing follows
-// a half written line.
+// cannot be read, where it should be INVALID. For the same reason an Error too
+// long for its line is cut and ends with " [cut]". After a failed write the
+// Writer keeps returning that error, so nothing follows a half written line.
 func (w *Writer) Write(e Event) error {
 	if w.err != nil {
 		return w.err
@@ -247,11 +252,13 @@ func (w *Writer) Write(e Event) error {
 	if err != nil {
 		return fmt.Errorf("write event: %w", err)
 	}
-	line, err := json.Marshal(e)
+	line, err := encode(e)
+	if err == nil && len(line) > ledger.MaxLineBytes && e.Error != "" {
+		line, err = encodeCut(e)
+	}
 	if err != nil {
 		return fmt.Errorf("write event: %w", err)
 	}
-	line = append(line, '\n')
 	switch {
 	case len(line) > ledger.MaxLineBytes:
 		return fmt.Errorf("write event: %w", ledger.ErrLineTooLong)
@@ -264,6 +271,35 @@ func (w *Writer) Write(e Event) error {
 	}
 	w.state, w.size = state, w.size+len(line)
 	return nil
+}
+
+// encode is e as a line of the file
+func encode(e Event) ([]byte, error) {
+	line, err := json.Marshal(e)
+	if err != nil {
+		return nil, err
+	}
+	return append(line, '\n'), nil
+}
+
+// encodeCut is e as a line with the longest prefix of Error that fits the line
+// cap with cutMark after it. When the other fields alone do not fit, the line
+// is still over the cap. Error must be valid UTF-8.
+func encodeCut(e Event) ([]byte, error) {
+	full := e.Error
+	prefix := func(n int) ([]byte, error) {
+		for !utf8.RuneStart(full[n]) {
+			n--
+		}
+		e.Error = full[:n] + cutMark
+		return encode(e)
+	}
+	// a line grows with its prefix, and is over the cap before Error is that long
+	over := sort.Search(min(len(full), ledger.MaxLineBytes), func(n int) bool {
+		line, err := prefix(n)
+		return err != nil || len(line) > ledger.MaxLineBytes
+	})
+	return prefix(max(over-1, 0))
 }
 
 // Close reports whether the history written so far is complete.

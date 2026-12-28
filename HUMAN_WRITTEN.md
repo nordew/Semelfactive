@@ -19,11 +19,11 @@ The limit: all three oracles and the generator work from the same rulings in `do
 
 ## Commits
 
-PLACEHOLDER, to be filled in by whoever commits:
+The commit in which each file entered the repository, written by agents at the owner's instruction of 2026-12-28:
 
 | File | Commit |
 |---|---|
-| `internal/checker/grade.go` | TODO |
-| `internal/checker/oracle_porcupine.go` | TODO |
-| `internal/checker/oracle.sql` | TODO |
-| `spec/ledger.qnt` | TODO |
+| `internal/checker/grade.go` | `ab74633` |
+| `internal/checker/oracle_porcupine.go` | `ab74633` |
+| `internal/checker/oracle.sql` | `ab74633` |
+| `spec/ledger.qnt` | `ab74633` |
