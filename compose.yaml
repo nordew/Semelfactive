@@ -1,0 +1,59 @@
+x-healthcheck: &healthcheck
+  interval: 2s
+  timeout: 3s
+  retries: 10
+  start_period: 30s
+
+services:
+  postgres-intent:
+    image: postgres:19.0
+    environment:
+      POSTGRES_USER: intent
+      POSTGRES_PASSWORD: intent-local-only
+      POSTGRES_DB: intent
+    ports:
+      - "127.0.0.1:${SF_PG_INTENT_PORT:-55440}:5432"
+    healthcheck:
+      <<: *healthcheck
+      # TCP on purpose: the temporary server that runs during initdb listens on the unix socket only
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "intent", "-d", "intent"]
+
+  postgres-ledger:
+    image: postgres:19.0
+    environment:
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger-local-only
+      POSTGRES_DB: ledger
+    ports:
+      - "127.0.0.1:${SF_PG_LEDGER_PORT:-55441}:5432"
+    healthcheck:
+      <<: *healthcheck
+      # TCP on purpose: the temporary server that runs during initdb listens on the unix socket only
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ledger", "-d", "ledger"]
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.13.0
+    ports:
+      - "127.0.0.1:${SF_TOXIPROXY_PORT:-8474}:8474"
+    healthcheck:
+      <<: *healthcheck
+      # the image has no shell; its own CLI exits non-zero when the API does not answer
+      test: ["CMD", "/toxiproxy-cli", "list"]
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    ports:
+      - "127.0.0.1:${SF_JAEGER_UI_PORT:-16686}:16686"
+      - "127.0.0.1:${SF_OTLP_GRPC_PORT:-4317}:4317"
+      - "127.0.0.1:${SF_OTLP_HTTP_PORT:-4318}:4318"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:13133/status"]
+
+  aimock:
+    image: ghcr.io/copilotkit/aimock:1.62.0
+    ports:
+      - "127.0.0.1:${SF_AIMOCK_PORT:-4010}:4010"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4010/ready"]
