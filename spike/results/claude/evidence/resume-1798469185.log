@@ -1,0 +1,49 @@
+No conversation found with session ID: e554a930-9861-4667-9fb4-b3b26c80441f
+Traceback (most recent call last):
+  File "/work/.venv/lib/python3.13/site-packages/claude_agent_sdk/_internal/query.py", line 661, in _read_messages
+    async for message in self.transport.read_messages():
+    ...<116 lines>...
+        await self._message_send.send(message)
+  File "/work/.venv/lib/python3.13/site-packages/claude_agent_sdk/_internal/transport/subprocess_cli.py", line 1597, in _read_messages_impl
+    raise self._exit_error
+claude_agent_sdk._errors.ProcessError: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/agent.py", line 66, in <module>
+    asyncio.run(main(sys.argv[1]))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/work/agent.py", line 58, in main
+    async for message in query(prompt=prompt, options=options):
+    ...<4 lines>...
+            print(json.dumps({"final": message.result, "is_error": message.is_error}), flush=True)
+  File "/work/.venv/lib/python3.13/site-packages/claude_agent_sdk/query.py", line 129, in query
+    async for message in client.process_query(
+    ...<2 lines>...
+        yield message
+  File "/work/.venv/lib/python3.13/site-packages/claude_agent_sdk/_internal/client.py", line 56, in process_query
+    async for msg in inner:
+        yield msg
+  File "/work/.venv/lib/python3.13/site-packages/claude_agent_sdk/_internal/client.py", line 181, in _process_query_inner
+    await query.initialize()
+  File "/work/.venv/lib/python3.13/site-packages/claude_agent_sdk/_internal/query.py", line 609, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/work/.venv/lib/python3.13/site-packages/claude_agent_sdk/_internal/query.py", line 971, in _send_control_request
+    raise result
+claude_agent_sdk._errors.ResultError: Claude Code returned an error result: No conversation found with session ID: e554a930-9861-4667-9fb4-b3b26c80441f (exit code: 1)

@@ -1,0 +1,16 @@
+services:
+  app:
+    build: ./claude
+    image: sfspike-claude-app
+    profiles: [run]
+    init: false
+    networks: [internal]
+    environment:
+      ANTHROPIC_BASE_URL: http://aimock:4010
+      ANTHROPIC_API_KEY: sk-ant-dummy-spike
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+    # a named volume, never a host path
+    volumes: ["state:/state"]
+
+volumes:
+  state: {}

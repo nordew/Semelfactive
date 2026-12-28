@@ -1,0 +1,19 @@
+{
+  "runtime": "claude",
+  "resume_finished": true,
+  "first_call": {
+    "Sf-Epoch": "a503beb4-e8f5-4ea5-858d-cbefc6ff9647",
+    "Sf-Scope": "6cfb26bc-7186-46fc-bd8a-ff290999aa40",
+    "Sf-Step": "toolu_HJ2IVEPztK4jxLnA"
+  },
+  "after_resume": {
+    "Sf-Epoch": "95d4a6b9-e776-49e2-bac1-bca7ef2c7e4f",
+    "Sf-Scope": "6cfb26bc-7186-46fc-bd8a-ff290999aa40",
+    "Sf-Step": "toolu_skO8jco-dT2e_jhG"
+  },
+  "changed": [
+    "Sf-Epoch",
+    "Sf-Step"
+  ],
+  "kill_after": "transcript"
+}

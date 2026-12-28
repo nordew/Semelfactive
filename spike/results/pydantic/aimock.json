@@ -1,0 +1,30 @@
+{
+  "run": "f0-1798466120",
+  "exit_code": 0,
+  "output": {
+    "final": "charge done"
+  },
+  "requests": 1,
+  "commits": 1,
+  "headers": [
+    {
+      "Sf-Attempt": "0",
+      "Sf-Epoch": "d62b5c17-ff16-48b9-9cf6-0dc88353ae7a",
+      "Sf-Scope": "01a2bcef-3343-7101-b53f-d8d9822febe8",
+      "Sf-Step": "call_MfAlzVzxxTykqNKX"
+    }
+  ],
+  "model_calls": [
+    {
+      "path": "/v1/responses",
+      "status": 200,
+      "tool_call": true
+    },
+    {
+      "path": "/v1/responses",
+      "status": 200,
+      "tool_call": false
+    }
+  ],
+  "ok": true
+}

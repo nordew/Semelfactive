@@ -1,0 +1,12 @@
+{
+  "fixtures": [
+    {
+      "match": {
+        "userMessage": "SPIKE-CHARGE"
+      },
+      "response": {
+        "content": "no tool call"
+      }
+    }
+  ]
+}

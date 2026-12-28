@@ -1,0 +1,30 @@
+{
+  "run": "f0-1798466111",
+  "exit_code": 0,
+  "output": {
+    "final": "charge done"
+  },
+  "requests": 1,
+  "commits": 1,
+  "headers": [
+    {
+      "Sf-Attempt": "1",
+      "Sf-Epoch": "488b9ded-8f87-46d4-8daa-378bed0c024e",
+      "Sf-Scope": "f0-1798466111",
+      "Sf-Step": "2"
+    }
+  ],
+  "model_calls": [
+    {
+      "path": "/v1/responses",
+      "status": 200,
+      "tool_call": true
+    },
+    {
+      "path": "/v1/responses",
+      "status": 200,
+      "tool_call": false
+    }
+  ],
+  "ok": true
+}

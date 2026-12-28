@@ -1,0 +1,2 @@
+{"type":"api-request-route","provider":"customEndpoint","credential":"key","sessionId":"e554a930-9861-4667-9fb4-b3b26c80441f"}
+{"type":"call-started","sessionId":"e554a930-9861-4667-9fb4-b3b26c80441f","timestamp":"2026-12-28T14:46:26.757Z","toolUseId":"toolu_9Di38r9pZOrw_95z","name":"mcp__spike__charge","input":{"amount":42,"customer":"cus_1"},"promptUuid":"13c7e59a-8f11-4104-8c98-abdb53c29816","lastRowUuid":"13c7e59a-8f11-4104-8c98-abdb53c29816"}

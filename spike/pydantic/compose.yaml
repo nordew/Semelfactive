@@ -1,0 +1,10 @@
+services:
+  app:
+    build: ./pydantic
+    image: sfspike-pydantic-app
+    profiles: [run]
+    init: false
+    networks: [internal]
+    environment:
+      OPENAI_BASE_URL: http://aimock:4010/v1
+      OPENAI_API_KEY: dummy

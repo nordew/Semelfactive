@@ -1,0 +1,31 @@
+{
+  "run": "f0-1798466117",
+  "exit_code": 0,
+  "output": {
+    "session_id": "abd26173-489e-4da5-9a40-c66d4af8248a",
+    "final": "charge done",
+    "is_error": false
+  },
+  "requests": 1,
+  "commits": 1,
+  "headers": [
+    {
+      "Sf-Epoch": "d5ec0569-be08-44a6-9f56-2fdd2356feda",
+      "Sf-Scope": "abd26173-489e-4da5-9a40-c66d4af8248a",
+      "Sf-Step": "toolu_T_XT44NQXR9CPiBZ"
+    }
+  ],
+  "model_calls": [
+    {
+      "path": "/v1/messages?beta=true",
+      "status": 200,
+      "tool_call": true
+    },
+    {
+      "path": "/v1/messages?beta=true",
+      "status": 200,
+      "tool_call": false
+    }
+  ],
+  "ok": true
+}

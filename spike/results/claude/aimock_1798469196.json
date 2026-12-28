@@ -1,0 +1,32 @@
+{
+  "run": "f0-1798469195",
+  "fixture": "claude.json",
+  "exit_code": 0,
+  "output": {
+    "session_id": "9dd2eba7-5395-4768-9444-7b24a3507f37",
+    "final": "charge done",
+    "is_error": false
+  },
+  "requests": 1,
+  "commits": 1,
+  "headers": [
+    {
+      "Sf-Epoch": "37580cde-90f0-4666-b096-99b86eee0177",
+      "Sf-Scope": "9dd2eba7-5395-4768-9444-7b24a3507f37",
+      "Sf-Step": "toolu_DWxGDzlexAC7VxpV"
+    }
+  ],
+  "model_calls": [
+    {
+      "path": "/v1/messages?beta=true",
+      "status": 200,
+      "tool_call": true
+    },
+    {
+      "path": "/v1/messages?beta=true",
+      "status": 200,
+      "tool_call": false
+    }
+  ],
+  "ok": true
+}

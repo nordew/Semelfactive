@@ -1,0 +1,14 @@
+{
+  "app_container": {
+    "https://api.anthropic.com": "unreachable: <urlopen error [Errno -3] Temporary failure in name resolution>",
+    "1.1.1.1:443": "unreachable: [Errno 101] Network is unreachable",
+    "host.docker.internal:50635": "unreachable: [Errno -3] Temporary failure in name resolution",
+    "0.250.250.254:50635": "unreachable: [Errno 101] Network is unreachable"
+  },
+  "control_on_routed_network": {
+    "1.1.1.1:443": "REACHABLE",
+    "host.docker.internal:50635": "REACHABLE",
+    "0.250.250.254:50635": "REACHABLE"
+  },
+  "internal_network": "true"
+}

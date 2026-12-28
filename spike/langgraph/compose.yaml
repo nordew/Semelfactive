@@ -1,0 +1,23 @@
+services:
+  app:
+    build: ./langgraph
+    image: sfspike-langgraph-app
+    profiles: [run]
+    init: false
+    networks: [internal]
+    environment:
+      OPENAI_BASE_URL: http://aimock:4010/v1
+      OPENAI_API_KEY: dummy
+      CHECKPOINT_DSN: postgresql://spike:spike-local-only@checkpoints:5432/spike
+
+  checkpoints:
+    image: postgres:19.0
+    environment:
+      POSTGRES_USER: spike
+      POSTGRES_PASSWORD: spike-local-only
+      POSTGRES_DB: spike
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "spike", "-d", "spike"]
+      interval: 1s
+      retries: 60

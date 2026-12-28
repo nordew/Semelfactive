@@ -1,0 +1,36 @@
+{
+  "fixtures": [
+    {
+      "match": {
+        "userMessage": "SPIKE-CHARGE",
+        "hasToolResult": true
+      },
+      "response": {
+        "content": "charge done"
+      }
+    },
+    {
+      "match": {
+        "userMessage": "SPIKE-CHARGE",
+        "hasToolResult": false
+      },
+      "response": {
+        "toolCalls": [
+          {
+            "name": "mcp__spike__charge",
+            "arguments": "{\"amount\": 42, \"customer\": \"cus_1\"}"
+          }
+        ]
+      }
+    },
+    {
+      "match": {
+        "userMessage": "Continue.",
+        "hasToolResult": false
+      },
+      "response": {
+        "content": "nothing to redo"
+      }
+    }
+  ]
+}

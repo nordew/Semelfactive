@@ -1,0 +1,32 @@
+{
+  "path": "/v1/messages?beta=true",
+  "messages": [
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "toolu_Zs5zsVc_mTELutqk",
+          "type": "function",
+          "function": {
+            "name": "mcp__spike__charge",
+            "arguments": "{\"amount\":42,\"customer\":\"cus_1\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "[Tool call interrupted: the session ended before this call's result was recorded, so its outcome is unknown. Check whether it took effect before relying on it or running it again.]",
+      "tool_call_id": "toolu_Zs5zsVc_mTELutqk"
+    },
+    {
+      "role": "assistant",
+      "content": "No response requested."
+    },
+    {
+      "role": "user",
+      "content": "Continue."
+    }
+  ]
+}

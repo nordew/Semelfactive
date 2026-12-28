@@ -1,0 +1,22 @@
+{
+  "runtime": "pydantic",
+  "resume_finished": true,
+  "first_call": {
+    "Sf-Attempt": "0",
+    "Sf-Epoch": "e6929ceb-ef7e-4a9d-a442-642a42955d93",
+    "Sf-Scope": "01a2bcf8-abff-75fd-b34e-581b7c20c2f9",
+    "Sf-Step": "call_v7Kz3m9cfQiORKr9"
+  },
+  "after_resume": {
+    "Sf-Attempt": "0",
+    "Sf-Epoch": "efb0ce42-29e5-491a-8005-1ad2333035ae",
+    "Sf-Scope": "01a2bcf8-b4ca-754b-a1ce-3d1f96a71441",
+    "Sf-Step": "call_5g_rV1uzyiEwel-g"
+  },
+  "changed": [
+    "Sf-Epoch",
+    "Sf-Scope",
+    "Sf-Step"
+  ],
+  "kill_after": "barrier"
+}

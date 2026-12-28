@@ -1,0 +1,30 @@
+# Shared half of every spike stack. run.sh adds <runtime>/compose.yaml and a
+# project name sfspike-<runtime>. Paths are relative to this directory.
+services:
+  aimock:
+    image: ghcr.io/copilotkit/aimock:1.62.0
+    command: ["--fixtures", "/fixtures/${SF_FIXTURE:-charge.json}", "--host", "0.0.0.0", "--strict"]
+    volumes: ["./fixtures:/fixtures:ro"]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4010/ready"]
+      interval: 1s
+      retries: 30
+
+  double:
+    image: python:3.13-slim
+    command: ["/double"]
+    volumes: ["./bin/double:/double:ro"]
+    # edge only so the harness can reach the control API from the host
+    networks: [internal, edge]
+    ports: ["127.0.0.1::8080"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8080), 1)"]
+      interval: 1s
+      retries: 30
+
+networks:
+  # no route out: a runtime can reach the scripted model and the double and nothing else
+  internal:
+    internal: true
+  edge: {}

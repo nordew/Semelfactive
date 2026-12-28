@@ -1,0 +1,30 @@
+{
+  "run": "f0-1798466107",
+  "exit_code": 0,
+  "output": {
+    "final": "charge done"
+  },
+  "requests": 1,
+  "commits": 1,
+  "headers": [
+    {
+      "Sf-Attempt": "1",
+      "Sf-Epoch": "1d9f9cb8-b8c0-4f86-ad71-cafec8c0ea70",
+      "Sf-Scope": "f0-1798466107",
+      "Sf-Step": "call_gdd8jZnLxVBwkqu0"
+    }
+  ],
+  "model_calls": [
+    {
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "tool_call": true
+    },
+    {
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "tool_call": false
+    }
+  ],
+  "ok": true
+}

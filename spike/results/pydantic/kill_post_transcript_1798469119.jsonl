@@ -1,0 +1,2 @@
+{"run": "kill-post-1798469119-0", "position": "kill_post", "fixture": "charge.json", "landed": false, "invalid": "RuntimeError: transcript never held call_avRiy9_NyPRXYo2n", "barrier_at": 1798469121.670899, "delay_s": 0.0, "kill_after": "transcript"}
+{"run": "kill-post-1798469119-1", "position": "kill_post", "fixture": "charge.json", "landed": false, "invalid": "RuntimeError: transcript never held call_6db_l9G8v_0BbVTp", "barrier_at": 1798469153.846434, "delay_s": 0.0, "kill_after": "transcript"}

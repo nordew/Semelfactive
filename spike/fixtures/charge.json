@@ -1,0 +1,27 @@
+{
+  "fixtures": [
+    {
+      "match": {
+        "userMessage": "SPIKE-CHARGE",
+        "hasToolResult": true
+      },
+      "response": {
+        "content": "charge done"
+      }
+    },
+    {
+      "match": {
+        "userMessage": "SPIKE-CHARGE",
+        "hasToolResult": false
+      },
+      "response": {
+        "toolCalls": [
+          {
+            "name": "charge",
+            "arguments": "{\"amount\": 42, \"customer\": \"cus_1\"}"
+          }
+        ]
+      }
+    }
+  ]
+}

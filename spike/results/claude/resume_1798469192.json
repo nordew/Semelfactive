@@ -1,0 +1,57 @@
+{
+  "run": "resume-1798469190",
+  "position": "kill_post",
+  "fixture": "claude-noretry.json",
+  "landed": true,
+  "invalid": null,
+  "barrier_at": 1798469191.584883,
+  "delay_s": 0.0,
+  "kill_after": "transcript",
+  "before_kill": {
+    "requests": 1,
+    "commits": 1,
+    "held": true,
+    "client_gone_at": null
+  },
+  "kill_at": 1798469191.6643462,
+  "exit_code": 137,
+  "status": "exited",
+  "dead_at": "2026-12-28T14:46:31.684159253Z",
+  "before_release": {
+    "requests": 1,
+    "commits": 1,
+    "held": true,
+    "held_committed": true,
+    "received_at": "2026-12-28T14:46:31.583755095Z",
+    "client_gone_at": "2026-12-28T14:46:31.683200795Z",
+    "released_at": null
+  },
+  "resume": {
+    "exit_code": 0,
+    "finished": true,
+    "requests_total": 1,
+    "commits_total": 1
+  },
+  "output_first": {
+    "session_id": "4f356678-76ff-45ee-9942-73eeb167763a"
+  },
+  "output_resume": {
+    "session_id": "4f356678-76ff-45ee-9942-73eeb167763a",
+    "final": "nothing to redo",
+    "is_error": false
+  },
+  "headers": [
+    {
+      "Sf-Epoch": "c43f825e-ff94-41ac-a909-c193a2eb909c",
+      "Sf-Scope": "4f356678-76ff-45ee-9942-73eeb167763a",
+      "Sf-Step": "toolu_Zs5zsVc_mTELutqk"
+    }
+  ],
+  "bodies": [
+    {
+      "amount": 42,
+      "customer": "cus_1"
+    }
+  ],
+  "body_same": null
+}

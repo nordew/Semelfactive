@@ -1,0 +1,21 @@
+{
+  "runtime": "temporal",
+  "resume_finished": true,
+  "first_call": {
+    "Sf-Attempt": "1",
+    "Sf-Epoch": "6a272c50-1883-48ab-89f5-8578d35f2b01",
+    "Sf-Scope": "identity-1798468445",
+    "Sf-Step": "2"
+  },
+  "after_resume": {
+    "Sf-Attempt": "2",
+    "Sf-Epoch": "0327e3ad-2e16-48c1-9f49-e3c550b6edf2",
+    "Sf-Scope": "identity-1798468445",
+    "Sf-Step": "2"
+  },
+  "changed": [
+    "Sf-Attempt",
+    "Sf-Epoch"
+  ],
+  "kill_after": "barrier"
+}
