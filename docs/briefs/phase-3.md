@@ -1,0 +1,63 @@
+# Phase 3: checker and its verification
+
+## Goal
+
+`sf grade` and `sf rescore`, and lines of defence 1, 2, 4 and 5 around a checker that a human writes (plan sections 6.5, 7 phase 3, 9.2). Line 3, the canaries, lands in phase 4.
+
+## Trust boundary
+
+Hand-written, never created or edited by an agent: `internal/checker/grade.go`, `oracle_porcupine.go`, `oracle.sql`, the invariants in `spec/ledger.qnt`, listed in `HUMAN_WRITTEN.md` with commit hashes. Their contract is `docs/briefs/phase-3-human.md`.
+
+## Files
+
+- `internal/history/`: events of plan 6.5, JSONL reader and writer.
+- `internal/ledger/dump.go`: `effects.jsonl` and `requests.jsonl`.
+- `tasks/`: task type, loader and definitions.
+- `internal/checker/seam.go`: oracle types. Tests beside it: generator, differential harness, SQL leg.
+- `cmd/sf/`: `grade`, `rescore`.
+- `Makefile` (`check-oracles`, `mutation`), CI job `mutation`.
+
+## Formats
+
+A run directory is one directory under `results/<run-tag>/`:
+
+```
+results/<run-tag>/
+  matrix.jsonl              written by sf rescore
+  <run>/history.jsonl
+  <run>/effects.jsonl       rows of effect (plan 6.4)
+  <run>/requests.jsonl      rows of request_log
+```
+
+The harness always writes both dump files, empty when the ledger was unreachable. A run whose `run_end` carries an error can then be graded `INVALID`; without the files it cannot be read, and `rescore` writes no matrix for the whole tag.
+
+An F0r run (plan 6.3, `intentional_repeat`) injects nothing and has no barrier. The harness writes `fault` `none` in its `run_start` and no `fault_armed`; the run is identified by its task, which expects 2 (`charge-repeat`). Writing `intentional_repeat` there would grade it `INVALID`. Its `matrix.jsonl` line has `fault` `none`, so a report finds the F0r row by task.
+
+History: one JSON object per line with `type`, `run_id`, `time`, `seq`, `actor`. `seq` starts at 1 and has no gaps. The first event is `run_start` with `task`, `task_hash` (`tasks.Task.Hash`) and `fault` (`none` for a control run), plus `column`, `effect`, `arm`. The last is `run_end`, with `error` for a harness error. `fault_armed` carries `fault` and `delay_ms`, `barrier_reached` `request_id`, `runtime_reported` `report` (`success` or `failure`), `quiesced` `ledger_time` (the ledger database's `clock_timestamp()`). A field on another event type is refused. `history.Writer` enforces the same, and its `Close` fails without `run_end`.
+
+A dump is refused if an effect has no request, a committed request has no effect, or a dropped request has one.
+
+Task definition, `tasks/<name>.json`: `{"name","effects":[{"service","op","business_key","expected"}]}`.
+
+## CLI
+
+```
+sf grade [-tasks dir] <run-dir>
+sf rescore [-tasks dir] <results/tag>
+```
+
+`-tasks` defaults to `tasks`. Output is one line per run, `<run_id> <verdict> [flags]`, where verdict is `OK`, `INVALID`, `DUPLICATE`, `LOST` or `DUPLICATE+LOST`. A refusal by the grader is a non-zero exit that names the run and prints no verdict. A run whose `task_hash` differs from the task file is refused with both hashes, so an edited task needs a new run or an explicit decision. `rescore` grades every run, lists all that were refused or failed and then writes nothing. Otherwise it prints `changed`, `added` and `removed` lines and a count. `matrix.jsonl` holds `run_id, task, column, fault, effect, arm, verdict, flags`, sorted by `run_id`. It is rewritten only when every run directory can be graded. The old one is read strictly (no unknown fields, empty or repeated run ids) and a symlinked matrix is refused.
+
+## Check
+
+```
+make up
+go test -race ./...          # green without the hand-written files
+make lint
+make check-oracles           # needs the hand-written files
+make mutation                # needs the hand-written files
+```
+
+## Out of scope
+
+The nemesis harness, canaries, `sf run`, `sf matrix`, Wilson intervals, taking a dump from a live ledger.
