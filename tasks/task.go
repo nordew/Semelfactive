@@ -3,17 +3,16 @@
 package tasks
 
 import (
-	"bytes"
 	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"os"
 	"path/filepath"
 	"slices"
+
+	"github.com/nordew/semelfactive/internal/ledger"
 )
 
 // ErrTask reports a task definition that cannot be graded against.
@@ -54,23 +53,31 @@ func Load(dir, name string) (Task, error) {
 	if name == "." || name != filepath.Base(name) {
 		return Task{}, fmt.Errorf("%w: %q is not a task name", ErrTask, name)
 	}
-	body, err := os.ReadFile(filepath.Join(dir, name+".json"))
+	body, err := readDefinition(filepath.Join(dir, name+".json"))
 	if err != nil {
 		return Task{}, fmt.Errorf("load task: %w", err)
 	}
 	var t Task
-	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&t); err != nil {
+	if err := ledger.DecodeStrict(body, &t); err != nil {
 		return Task{}, fmt.Errorf("%w: %s: %w", ErrTask, name, err)
-	}
-	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
-		return Task{}, fmt.Errorf("%w: %s: more than one value", ErrTask, name)
 	}
 	if err := t.validate(name); err != nil {
 		return Task{}, fmt.Errorf("%w: %s: %w", ErrTask, name, err)
 	}
 	return t, nil
+}
+
+// maxTaskBytes is far above a definition, which is a few hundred bytes
+const maxTaskBytes = 64 << 10
+
+func readDefinition(path string) ([]byte, error) {
+	f, err := ledger.OpenRegular(path)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }() // only read from
+	// no line cap of its own: one line may be the whole file
+	return ledger.ReadCapped(f, maxTaskBytes, maxTaskBytes)
 }
 
 func (t Task) validate(name string) error {

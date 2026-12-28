@@ -46,7 +46,9 @@ sf grade [-tasks dir] <run-dir>
 sf rescore [-tasks dir] <results/tag>
 ```
 
-`-tasks` defaults to `tasks`. Output is one line per run, `<run_id> <verdict> [flags]`, where verdict is `OK`, `INVALID`, `DUPLICATE`, `LOST` or `DUPLICATE+LOST`. A refusal by the grader is a non-zero exit that names the run and prints no verdict. A run whose `task_hash` differs from the task file is refused with both hashes, so an edited task needs a new run or an explicit decision. `rescore` grades every run, lists all that were refused or failed and then writes nothing. Otherwise it prints `changed`, `added` and `removed` lines and a count. `matrix.jsonl` holds `run_id, task, column, fault, effect, arm, verdict, flags`, sorted by `run_id`. It is rewritten only when every run directory can be graded. The old one is read strictly (no unknown fields, empty or repeated run ids) and a symlinked matrix is refused.
+`-tasks` defaults to `tasks`. Output is one line per run, `<run_id> <verdict> [flags]`, where verdict is `OK`, `INVALID`, `DUPLICATE`, `LOST` or `DUPLICATE+LOST`. A refusal by the grader is a non-zero exit that names the run and prints no verdict. A run whose `task_hash` differs from the task file is refused with both hashes, so an edited task needs a new run or an explicit decision. `rescore` grades every run, lists all that were refused or failed and then writes nothing. Otherwise it prints `changed`, `added` and `removed` lines and a count. `matrix.jsonl` holds `run_id, task, column, fault, effect, arm, verdict, flags`, sorted by `run_id`. It is rewritten only when every run directory can be graded. The old one is read strictly (no unknown fields, empty or repeated run ids) and a symlinked matrix is refused. `rescore` also refuses a symlinked tag directory and a symlink inside one.
+
+Every file read from a run directory, the old matrix and the task file must be a regular file, not a symlink. A file is at most 16 MiB and a line 64 KiB (a task file 64 KiB). JSON keys must be spelled as written here and appear once. `run_id`, `task`, `task_hash`, `column`, `effect`, `arm` and `fault` hold no control characters.
 
 ## Check
 

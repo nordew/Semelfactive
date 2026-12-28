@@ -355,17 +355,6 @@ func TestRescore_WhenThereAreNoRuns_Fails(t *testing.T) {
 	assert.Equal(t, line("r1", "OK", ""), string(body))
 }
 
-func TestRescore_WhenARunDirectoryIsASymlink_GradesIt(t *testing.T) {
-	tag := t.TempDir()
-	target := writeRun(t, t.TempDir(), "r1", true)
-	require.NoError(t, os.Symlink(target, filepath.Join(tag, "r1")))
-
-	out, err := sf((&fixture{}).grade, "rescore", "-tasks", tasksDir, tag)
-
-	require.NoError(t, err)
-	assert.Contains(t, out, "r1 OK\n")
-}
-
 func TestRescore_WhenSeveralRunsAreRefusedOrFail_ListsEveryOne(t *testing.T) {
 	tag := t.TempDir()
 	writeRun(t, tag, "r1", true)
@@ -381,7 +370,7 @@ func TestRescore_WhenSeveralRunsAreRefusedOrFail_ListsEveryOne(t *testing.T) {
 
 	require.ErrorIs(t, err, checker.ErrNotQuiesced)
 	require.ErrorIs(t, err, broken)
-	require.ErrorIs(t, err, os.ErrNotExist)
+	require.ErrorIs(t, err, errRunLink)
 	for _, want := range []string{"4 of 6 run directories", "run r2 ", filepath.Join(tag, "r3"), "run r4 ", filepath.Join(tag, "r5")} {
 		assert.Contains(t, err.Error(), want)
 	}

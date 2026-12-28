@@ -81,6 +81,20 @@ Shapes in 10,000 generated cases (floor 100, held by a test):
 - F0r records fault `none` and is told apart by its task. The harness always writes both dump files.
 - `history.Find` had no caller outside its test and is gone.
 
+## Security scan of dae26d0
+
+Nothing blocking, five fixes, each reproduced by a test first and each protection broken on purpose afterwards.
+
+- Readers: `ledger.OpenRegular` (O_NOFOLLOW, O_NONBLOCK, regular files only) and `ledger.ReadCapped` (16 MiB a file, 64 KiB a line). The history `Writer` refuses what would pass a cap. The task loader had the same weakness and uses both. `WriteDump` does not check the caps: a dump over them is refused when read.
+- Control characters are rejected in every history and matrix field that is printed or copied into the matrix, a superset of run_id, task and task_hash.
+- `rescore` refuses a symlinked tag directory. A symlinked run directory, graded before, now fails the run of `rescore`: it reads from outside the tree, and skipping it would drop a run unnoticed. `sf grade <link>` still follows the directory a person names, but not links to files inside it.
+- Repeated and misspelled JSON keys are refused by `ledger.DecodeStrict`.
+- The CI mutation job has `timeout-minutes: 30`.
+
+The shared code is in `internal/ledger` because `Dockerfile.sfdouble` copies only that package.
+
+After these fixes `go test -race -count=1 ./...` passes (366 passed, 0 failed, 0 skipped), `internal/checker` passes with `-rapid.checks=10000` (70 passed), `make lint` reports 0 issues and actionlint is clean.
+
 ## Failed on the way
 
 - A table and a column both named `expected` made `expected::text` mean the column. The loader test caught it; the table is `task`.

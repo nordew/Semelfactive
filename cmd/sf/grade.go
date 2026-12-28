@@ -21,6 +21,8 @@ var (
 	errUsage       = errors.New("usage: sf grade [-tasks dir] <run-dir> | sf rescore [-tasks dir] <results/tag>")
 	errTaskChanged = errors.New("the task file differs from the one the run was started with")
 	errMatrixLink  = errors.New("the matrix is a symlink")
+	errTagLink     = errors.New("the tag directory is a symlink")
+	errRunLink     = errors.New("a symlink in a tag directory")
 	errNoChecker   = errors.New("the hand-written checker is not present: build with -tags humanchecker")
 )
 

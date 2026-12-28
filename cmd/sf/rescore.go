@@ -10,7 +10,8 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
+
+	"github.com/nordew/semelfactive/internal/ledger"
 )
 
 // matrixFile is the graded summary of a tag, next to its run directories
@@ -26,6 +27,16 @@ func rescore(args []string, out io.Writer, g grader) error {
 	if err != nil {
 		return err
 	}
+	// a trailing separator would make Lstat follow the link
+	tag = filepath.Clean(tag)
+	info, err := os.Lstat(tag)
+	if err != nil {
+		return fmt.Errorf("rescore: %w", err)
+	}
+	// the matrix would be written wherever the link points
+	if info.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("%s: %w", tag, errTagLink)
+	}
 	entries, err := os.ReadDir(tag)
 	if err != nil {
 		return fmt.Errorf("rescore: %w", err)
@@ -35,16 +46,18 @@ func rescore(args []string, out io.Writer, g grader) error {
 	total := 0
 	for _, entry := range entries {
 		runDir := filepath.Join(tag, entry.Name())
-		// Stat follows a symlink, so that a linked run is not left out
-		info, err := os.Stat(runDir)
-		if err == nil && !info.IsDir() {
+		// A linked run reads from outside the tree. It fails instead of being
+		// skipped, so that it does not drop out unnoticed. readMatrix answers
+		// for a linked matrix.
+		if entry.Type()&os.ModeSymlink != 0 && entry.Name() != matrixFile {
+			total++
+			failures = append(failures, fmt.Errorf("%s: %w", runDir, errRunLink))
+			continue
+		}
+		if !entry.IsDir() {
 			continue
 		}
 		total++
-		if err != nil {
-			failures = append(failures, err)
-			continue
-		}
 		r, err := gradeRun(runDir, tasksDir, g)
 		if err != nil {
 			failures = append(failures, err)
@@ -125,17 +138,26 @@ func readMatrix(path string) (map[string]record, error) {
 	if info.Mode()&os.ModeSymlink != 0 {
 		return nil, fmt.Errorf("read %s: %w", path, errMatrixLink)
 	}
-	body, err := os.ReadFile(path)
+	f, err := ledger.OpenRegular(path)
 	if err != nil {
 		return nil, fmt.Errorf("read matrix: %w", err)
 	}
+	defer func() { _ = f.Close() }() // only read from
+	body, err := ledger.ReadCapped(f, ledger.MaxFileBytes, ledger.MaxLineBytes)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", path, err)
+	}
 	records := map[string]record{}
 	n := 0
-	for line := range strings.Lines(string(body)) {
+	for line := range bytes.Lines(body) {
 		n++
 		r, err := decodeRecord(line)
 		if err == nil && r.RunID == "" {
 			err = errors.New("no run_id")
+		}
+		// all of these can reach the report
+		if err == nil && ledger.HasControl(append(r.Flags, r.RunID, r.Task, r.Column, r.Fault, r.Effect, r.Arm, r.Verdict)...) {
+			err = errors.New("control character")
 		}
 		if _, ok := records[r.RunID]; err == nil && ok {
 			err = fmt.Errorf("run %q twice", r.RunID)
@@ -149,15 +171,10 @@ func readMatrix(path string) (map[string]record, error) {
 }
 
 // decodeRecord reads exactly one object with known fields
-func decodeRecord(line string) (record, error) {
+func decodeRecord(line []byte) (record, error) {
 	var r record
-	dec := json.NewDecoder(strings.NewReader(line))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&r); err != nil {
+	if err := ledger.DecodeStrict(line, &r); err != nil {
 		return record{}, err
-	}
-	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
-		return record{}, errors.New("more than one value")
 	}
 	return r, nil
 }

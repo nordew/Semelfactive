@@ -3,14 +3,14 @@
 package history
 
 import (
-	"bufio"
 	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"time"
+
+	"github.com/nordew/semelfactive/internal/ledger"
 )
 
 // File is the name of the history file in a run directory.
@@ -110,6 +110,9 @@ func (o order) next(e Event) (order, error) {
 	switch {
 	case e.RunID == "" || e.Actor == "" || e.Time.IsZero():
 		return o, fmt.Errorf("%w: %s needs run_id, time and actor", ErrEvent, e.Type)
+	// the fields that sf prints or copies into a matrix
+	case ledger.HasControl(e.RunID, e.Task, e.TaskHash, e.Column, e.Effect, e.Arm, e.Fault):
+		return o, fmt.Errorf("%w: %s has a control character", ErrEvent, e.Type)
 	case !first && e.RunID != o.runID:
 		return o, fmt.Errorf("%w: %q after %q", ErrRunID, e.RunID, o.runID)
 	case first && e.Type != RunStart:
@@ -149,19 +152,17 @@ func (o order) complete() error {
 
 // Read reads a whole history. It returns no events when any line is bad.
 func Read(r io.Reader) ([]Event, error) {
+	body, err := ledger.ReadCapped(r, ledger.MaxFileBytes, ledger.MaxLineBytes)
+	if err != nil {
+		return nil, err
+	}
 	var events []Event
 	var state order
-	in := bufio.NewReader(r)
-	for n := 1; ; n++ {
-		line, err := in.ReadBytes('\n')
-		if errors.Is(err, io.EOF) {
-			if len(line) > 0 {
-				return nil, fmt.Errorf("line %d: %w", n, ErrTruncated)
-			}
-			break
-		}
-		if err != nil {
-			return nil, fmt.Errorf("line %d: %w", n, err)
+	n := 0
+	for line := range bytes.Lines(body) {
+		n++
+		if !bytes.HasSuffix(line, []byte("\n")) {
+			return nil, fmt.Errorf("line %d: %w", n, ErrTruncated)
 		}
 		e, err := decode(line)
 		if err != nil {
@@ -184,20 +185,15 @@ func Read(r io.Reader) ([]Event, error) {
 // decode reads exactly one object with known fields
 func decode(line []byte) (Event, error) {
 	var e Event
-	dec := json.NewDecoder(bytes.NewReader(line))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&e); err != nil {
+	if err := ledger.DecodeStrict(line, &e); err != nil {
 		return Event{}, fmt.Errorf("%w: %w", ErrEvent, err)
-	}
-	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
-		return Event{}, fmt.Errorf("%w: more than one value", ErrEvent)
 	}
 	return e, nil
 }
 
 // ReadFile reads the history at path.
 func ReadFile(path string) ([]Event, error) {
-	f, err := os.Open(path)
+	f, err := ledger.OpenRegular(path)
 	if err != nil {
 		return nil, fmt.Errorf("read history: %w", err)
 	}
@@ -214,6 +210,7 @@ func ReadFile(path string) ([]Event, error) {
 type Writer struct {
 	w     io.Writer
 	state order
+	size  int
 	err   error
 }
 
@@ -234,11 +231,18 @@ func (w *Writer) Write(e Event) error {
 	if err != nil {
 		return fmt.Errorf("write event: %w", err)
 	}
-	if _, err := w.w.Write(append(line, '\n')); err != nil {
+	line = append(line, '\n')
+	switch {
+	case len(line) > ledger.MaxLineBytes:
+		return fmt.Errorf("write event: %w", ledger.ErrLineTooLong)
+	case w.size+len(line) > ledger.MaxFileBytes:
+		return fmt.Errorf("write event: %w", ledger.ErrFileTooLarge)
+	}
+	if _, err := w.w.Write(line); err != nil {
 		w.err = fmt.Errorf("write event: %w", err)
 		return w.err
 	}
-	w.state = state
+	w.state, w.size = state, w.size+len(line)
 	return nil
 }
 

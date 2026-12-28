@@ -1,12 +1,10 @@
 package ledger
 
 import (
-	"bufio"
 	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"time"
@@ -148,37 +146,31 @@ func ReadDump(dir string) (Dump, error) {
 
 // readRows hands every line of a JSONL file to add
 func readRows[T any](path string, add func(T) error) error {
-	f, err := os.Open(path)
+	f, err := OpenRegular(path)
 	if err != nil {
 		return fmt.Errorf("read dump: %w", err)
 	}
 	defer func() { _ = f.Close() }() // only read from
-	in := bufio.NewReader(f)
-	for n := 1; ; n++ {
+	body, err := ReadCapped(f, MaxFileBytes, MaxLineBytes)
+	if err != nil {
+		return fmt.Errorf("%w: %s: %w", ErrDump, filepath.Base(path), err)
+	}
+	n := 0
+	for line := range bytes.Lines(body) {
+		n++
 		bad := func(err error) error {
 			return fmt.Errorf("%w: %s line %d: %w", ErrDump, filepath.Base(path), n, err)
 		}
-		line, err := in.ReadBytes('\n')
-		if errors.Is(err, io.EOF) {
-			if len(line) > 0 {
-				return bad(errors.New("truncated line"))
-			}
-			return nil
-		}
-		if err != nil {
-			return fmt.Errorf("read dump: %w", err)
+		if !bytes.HasSuffix(line, []byte("\n")) {
+			return bad(errors.New("truncated line"))
 		}
 		var row T
-		dec := json.NewDecoder(bytes.NewReader(line))
-		dec.DisallowUnknownFields()
-		if err := dec.Decode(&row); err != nil {
+		if err := DecodeStrict(line, &row); err != nil {
 			return bad(err)
-		}
-		if _, err := dec.Token(); !errors.Is(err, io.EOF) {
-			return bad(errors.New("more than one value"))
 		}
 		if err := add(row); err != nil {
 			return bad(err)
 		}
 	}
+	return nil
 }
