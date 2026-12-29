@@ -10,6 +10,7 @@ internal/ledger      doubles' store and fault plans
 internal/history     event types, JSONL reader and writer
 internal/checker     grade.go (under 300 lines), oracle_porcupine.go, oracle.sql
 internal/nemesis     docker and toxiproxy actions, run lifecycle
+internal/baseline    preregistered grid, matrix runner
 internal/gateway     intent store, state machine, proxy, reconcilers, identity
 spec/                intent.qnt, ledger.qnt
 adapters/<column>/   pyproject.toml, uv.lock, agent.py, Dockerfile

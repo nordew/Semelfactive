@@ -63,7 +63,12 @@ type ContainerColumn struct {
 	// Confirm is the column's ConfirmBarrier. Nil adds no condition.
 	Confirm func(ctx context.Context, container string, b ledger.Barrier) error
 	Window  time.Duration
+	// Faults is what F8 to F10 can do to the column.
+	Faults Recovery
 }
+
+// Recovery returns Faults.
+func (c ContainerColumn) Recovery() Recovery { return c.Faults }
 
 // Name is the column's name in histories and the matrix.
 func (c ContainerColumn) Name() string { return c.ColumnName }
@@ -77,22 +82,81 @@ func (c ContainerColumn) Start(ctx context.Context, slot Slot, run RunSpec) (Run
 	if err != nil {
 		return nil, fmt.Errorf("start %s: %w", c.ColumnName, err)
 	}
-	id, err := c.Docker.Create(ctx, ContainerSpec{
+	spec := ContainerSpec{
 		Project: slot.Project, Image: cmp.Or(c.Image, slot.ToolsImage), Env: env, Command: c.Command, Control: c.Control,
-	})
+	}
+	if c.Faults.DiskState {
+		spec.Volume = stateDir
+	}
+	id, err := c.Docker.Create(ctx, spec)
 	if err != nil {
 		return nil, fmt.Errorf("start %s: %w", c.ColumnName, err)
 	}
-	r := &containerRuntime{column: c, id: id}
+	r := &containerRuntime{column: c, id: id, spec: spec}
 	if err := c.Docker.Start(ctx, id); err != nil {
 		return nil, errors.Join(fmt.Errorf("start %s: %w", c.ColumnName, err), r.Close(context.WithoutCancel(ctx)))
 	}
 	return r, nil
 }
 
+// where an adapter and the give-up canary keep what they resume from
+const stateDir = "/state"
+
 type containerRuntime struct {
 	column ContainerColumn
 	id     string
+	spec   ContainerSpec
+}
+
+// Stop pauses the process, the zombie of F9.
+func (r *containerRuntime) Stop(ctx context.Context) error {
+	if err := r.column.Docker.Pause(ctx, r.id); err != nil {
+		return fmt.Errorf("stop runtime: %w", err)
+	}
+	return nil
+}
+
+// Continue lets a stopped process run on.
+func (r *containerRuntime) Continue(ctx context.Context) error {
+	if err := r.column.Docker.Continue(ctx, r.id); err != nil {
+		return fmt.Errorf("continue runtime: %w", err)
+	}
+	return nil
+}
+
+// Exit blocks until the container has exited.
+func (r *containerRuntime) Exit(ctx context.Context) (int, error) {
+	code, err := r.column.Docker.Wait(ctx, r.id)
+	if err != nil {
+		return 0, fmt.Errorf("wait for runtime: %w", err)
+	}
+	return code, nil
+}
+
+// Second creates a second container of the column, on this one's state when the
+// state is on disk.
+func (r *containerRuntime) Second(ctx context.Context) (Runtime, error) {
+	spec := r.spec
+	if spec.Volume != "" {
+		spec.Volume, spec.VolumesFrom = "", r.id
+	}
+	id, err := r.column.Docker.Create(ctx, spec)
+	if err != nil {
+		return nil, fmt.Errorf("second runtime: %w", err)
+	}
+	return &containerRuntime{column: r.column, id: id, spec: spec}, nil
+}
+
+// ResumeWith starts both containers at once.
+func (r *containerRuntime) ResumeWith(ctx context.Context, second Runtime) error {
+	other, ok := second.(*containerRuntime)
+	if !ok {
+		return errNotRecoverable
+	}
+	if err := r.column.Docker.StartTogether(ctx, r.id, other.id); err != nil {
+		return fmt.Errorf("resume twice: %w", err)
+	}
+	return nil
 }
 
 func (r *containerRuntime) ConfirmBarrier(ctx context.Context, b ledger.Barrier) error {
@@ -132,7 +196,7 @@ func (r *containerRuntime) Wait(ctx context.Context) (string, error) {
 		return "", fmt.Errorf("wait for runtime: %w", err)
 	}
 	if code != 0 {
-		return "", fmt.Errorf("runtime exited with %d", code)
+		return "", fmt.Errorf("%w: runtime exited with %d", errNoClaim, code)
 	}
 	out, err := r.column.Docker.Logs(ctx, r.id)
 	if err != nil {
@@ -150,11 +214,11 @@ func claim(out string) (string, error) {
 			continue
 		}
 		if report != history.ReportSuccess && report != history.ReportFailure {
-			return "", fmt.Errorf("runtime ended with an unknown claim: %q", tail(report))
+			return "", fmt.Errorf("%w: unknown claim %q", errNoClaim, tail(report))
 		}
 		return report, nil
 	}
-	return "", errors.New("runtime ended without a claim")
+	return "", errNoClaim
 }
 
 func (r *containerRuntime) Close(ctx context.Context) error {
@@ -163,6 +227,8 @@ func (r *containerRuntime) Close(ctx context.Context) error {
 	}
 	return nil
 }
+
+const canaryNA = "the canaries have no store, no takeover and no session"
 
 // Canary is the column of one canary.
 func Canary(d *Docker, kind canaries.Kind, clientTimeout time.Duration) Column {
@@ -188,5 +254,10 @@ func Canary(d *Docker, kind canaries.Kind, clientTimeout time.Duration) Column {
 		},
 		// a later fault could follow the client's own timeout and its retry
 		Window: clientTimeout * 2 / 3,
+		Faults: Recovery{NotApplicable: map[string]string{
+			StorePartition:   canaryNA,
+			Zombie:           canaryNA,
+			ConcurrentResume: canaryNA,
+		}},
 	}
 }

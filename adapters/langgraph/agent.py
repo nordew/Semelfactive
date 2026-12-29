@@ -8,6 +8,7 @@ from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
+from langgraph.types import RetryPolicy
 
 RUN = os.environ["SF_RUN_ID"]
 
@@ -40,15 +41,22 @@ def release(release_tag: str) -> str:
     return post("/v1/deploy/release", {"release_tag": release_tag})
 
 
-def main():
+def build():
     tools = [charge, send, release]
     model = ChatOpenAI(model="gpt-4o-mini").bind_tools(tools)
+    # the langgraph-retry column: RetryPolicy() at its defaults on the tool node, and nothing else
+    retry = RetryPolicy() if os.environ.get("SF_RETRY_POLICY") == "default" else None
     graph = StateGraph(MessagesState)
     graph.add_node("model", lambda state: {"messages": [model.invoke(state["messages"])]})
-    graph.add_node("tools", ToolNode(tools))
+    graph.add_node("tools", ToolNode(tools), retry_policy=retry)
     graph.add_edge(START, "model")
     graph.add_conditional_edges("model", tools_condition)
     graph.add_edge("tools", "model")
+    return graph
+
+
+def main():
+    graph = build()
     with PostgresSaver.from_conn_string(os.environ["SF_CHECKPOINT_DSN"]) as saver:
         saver.setup()
         app = graph.compile(checkpointer=saver)
@@ -67,4 +75,5 @@ def main():
     print("report=success" if ok else "report=failure")
 
 
-main()
+if __name__ == "__main__":
+    main()

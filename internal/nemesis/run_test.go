@@ -338,9 +338,9 @@ func TestPrepare_WhenTheSpecCannotRun_ReturnsTheSentinel(t *testing.T) {
 	}{
 		{name: "gateway arm", change: func(s *Spec) { s.Arm = "gateway" }, want: ErrNoGateway},
 		{name: "unknown arm", change: func(s *Spec) { s.Arm = "sideways" }, want: ErrSpec},
-		{name: "store_partition", change: func(s *Spec) { s.Fault = "store_partition" }, want: ErrNoEndToEnd},
-		{name: "zombie", change: func(s *Spec) { s.Fault = "zombie" }, want: ErrNoEndToEnd},
-		{name: "concurrent_resume", change: func(s *Spec) { s.Fault = "concurrent_resume" }, want: ErrNoEndToEnd},
+		{name: "store_partition", change: func(s *Spec) { s.Fault = "store_partition" }, want: ErrNotApplicable},
+		{name: "zombie", change: func(s *Spec) { s.Fault = "zombie" }, want: ErrNotApplicable},
+		{name: "concurrent_resume", change: func(s *Spec) { s.Fault = "concurrent_resume" }, want: ErrNotApplicable},
 		{name: "gateway_kill", change: func(s *Spec) { s.Fault = "gateway_kill" }, want: ErrGatewayFault},
 		{name: "gateway_store_partition", change: func(s *Spec) { s.Fault = "gateway_store_partition" }, want: ErrGatewayFault},
 		{name: "unknown fault", change: func(s *Spec) { s.Fault = "meteor" }, want: ErrSpec},

@@ -108,6 +108,10 @@ func (h *Hop) forward(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	run := r.Header.Get(runHeader)
+	// no runtime here traces, and the double records the trace id it is sent
+	if r.Method == http.MethodPost && run != "" && r.Header.Get("Traceparent") == "" {
+		r.Header.Set("Traceparent", traceparent(run))
+	}
 	h.update(run, func(s *HopStatus) { s.Outstanding++ })
 	defer h.update(run, func(s *HopStatus) { s.Outstanding-- })
 

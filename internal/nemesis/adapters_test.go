@@ -15,8 +15,9 @@ import (
 	"github.com/nordew/semelfactive/tasks"
 )
 
-// the five columns of plan 5, and the Claude column's second script
-var adapterColumns = []string{"langgraph", "temporal", "claude", "claude-noretry", "pydantic", "pydantic-temporal"}
+// the five columns of plan 5, the Claude column's second script and LangGraph
+// with a retry policy (phase 6)
+var adapterColumns = []string{"langgraph", "langgraph-retry", "temporal", "claude", "claude-noretry", "pydantic", "pydantic-temporal"}
 
 func TestAdapter_WhenNamedAsInThePlan_HasItsOwnProjectUnder200Lines(t *testing.T) {
 	assert.ElementsMatch(t, adapterColumns, adapterNames())
@@ -51,6 +52,7 @@ func TestAdapter_WhenStarted_GetsTheServicePathAndNothingToGradeItWith(t *testin
 		endpoints             []string
 	}{
 		"langgraph":         {checkpoints: true, endpoints: []string{"http://toxiproxy:4010/v1", "@toxiproxy:5432/checkpoints"}},
+		"langgraph-retry":   {checkpoints: true, endpoints: []string{"http://toxiproxy:4010/v1", "@toxiproxy:5432/checkpoints"}},
 		"temporal":          {temporal: true, endpoints: []string{"http://toxiproxy:4010/v1", "toxiproxy:7233"}},
 		"claude":            {endpoints: []string{"http://toxiproxy:4010"}},
 		"claude-noretry":    {endpoints: []string{"http://toxiproxy:4010"}},
@@ -155,13 +157,14 @@ func TestTranscriptWait_WhenAToolUseHasNoResult_ReturnsAndOtherwiseGivesUp(t *te
 	}
 }
 
-// the message said canaries have no checkpoint store, which stopped being the reason
-func TestPrepare_WhenTheFaultIsNotWired_SaysOnlyThat(t *testing.T) {
+// F8 was refused until phase 6 wired it
+func TestPrepare_WhenTheColumnHasAStore_AcceptsStorePartition(t *testing.T) {
 	h := &Harness{Root: root, Results: t.TempDir(), Tag: "t", Options: DefaultOptions()}
 	column, ok := Adapter(NewDocker(), "langgraph", time.Second)
 	require.True(t, ok)
 
-	_, err := h.prepare(Spec{Column: column, Fault: "store_partition", Effect: "charge", Arm: "direct", Runs: 1, Slots: 1})
+	p, err := h.prepare(Spec{Column: column, Fault: "store_partition", Effect: "charge", Arm: "direct", Runs: 1, Slots: 1})
 
-	require.EqualError(t, err, "store_partition: not wired end to end yet")
+	require.NoError(t, err)
+	assert.Equal(t, "charge-once", p.task.Name)
 }

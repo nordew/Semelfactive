@@ -33,6 +33,12 @@ func dispatch(args []string, out io.Writer, g grader) error {
 		return rescore(args[1:], out, g)
 	case "run":
 		return runCommand(args[1:], out, g)
+	case "baseline":
+		return baselineCommand(args[1:], out, g)
+	case "matrix":
+		return matrixCommand(args[1:], out)
+	case "trace":
+		return traceCommand(args[1:], out)
 	case "hop":
 		if len(args) != 2 {
 			return errHopUsage

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/nordew/semelfactive/canaries"
+	"github.com/nordew/semelfactive/internal/baseline"
 	"github.com/nordew/semelfactive/internal/checker"
 	"github.com/nordew/semelfactive/internal/nemesis"
 )
@@ -25,6 +26,8 @@ var (
 		"[--tag T] [--results dir] [--root repo] [--max-bound d] [--seed s]")
 	errColumn = errors.New("unknown column")
 	errVoid   = errors.New("a canary cell is wrong, the run tag is void")
+	// a baseline is filled by sf baseline, which has the guards
+	errRunnerTag = errors.New("a baseline-* tag is made by sf baseline only")
 )
 
 func runCommand(args []string, out io.Writer, g grader) error {
@@ -49,6 +52,9 @@ func runCommand(args []string, out io.Writer, g grader) error {
 	}
 	if flags.NArg() != 0 || options.MaxBound <= 0 {
 		return errRunUsage
+	}
+	if baseline.IsBaselineTag(filepath.Base(tag)) {
+		return fmt.Errorf("%w: %s", errRunnerTag, tag)
 	}
 
 	docker := nemesis.NewDocker()

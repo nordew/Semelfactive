@@ -26,6 +26,13 @@ const (
 	adapterRepository = "sfrun-adapter-"
 )
 
+// the adapters' own tool timeouts: temporal states one, pydantic-temporal keeps
+// the library's
+const (
+	temporalCallTimeout = 8 * time.Second
+	pydanticCallTimeout = time.Minute
+)
+
 // AdapterColumn is a column whose runtime is one of the adapter containers.
 type AdapterColumn struct {
 	container ContainerColumn
@@ -44,6 +51,9 @@ func (c AdapterColumn) Name() string { return c.container.Name() }
 // FaultWindow is how long after the barrier a fault may still land.
 func (c AdapterColumn) FaultWindow() time.Duration { return c.container.FaultWindow() }
 
+// Recovery is what F8 to F10 can do to the column.
+func (c AdapterColumn) Recovery() Recovery { return c.container.Recovery() }
+
 // Start starts the adapter's container.
 func (c AdapterColumn) Start(ctx context.Context, slot Slot, run RunSpec) (Runtime, error) {
 	return c.container.Start(ctx, slot, run)
@@ -55,6 +65,7 @@ type adapter struct {
 	env        map[string]string
 	script     func(tasks.Task) string
 	transcript bool
+	recovery   Recovery
 }
 
 func adapters() []adapter {
@@ -70,6 +81,9 @@ func adapters() []adapter {
 	temporal := map[string]string{"SF_TEMPORAL_ADDR": temporalAddr}
 	claude := adapter{
 		name: "claude", dir: "claude", transcript: true,
+		recovery: Recovery{DiskState: true, NotApplicable: map[string]string{
+			StorePartition: "no network store, the session transcript is on the runtime's own disk",
+		}},
 		script: func(t tasks.Task) string { return claudeScript(t, true) },
 		env: map[string]string{
 			"ANTHROPIC_BASE_URL": modelURL, "ANTHROPIC_API_KEY": "sk-ant-dummy",
@@ -78,16 +92,32 @@ func adapters() []adapter {
 	}
 	noRetry := claude
 	noRetry.name, noRetry.script = "claude-noretry", func(t tasks.Task) string { return claudeScript(t, false) }
+	langgraph := adapter{
+		name: "langgraph", dir: "langgraph", script: script, topology: Topology{Checkpoints: true},
+		env:      openAI(map[string]string{"SF_CHECKPOINT_DSN": checkpointDSN}),
+		recovery: Recovery{Store: checkpointsService},
+	}
+	// plan 5 assumed a default node retry, which langgraph does not have
+	retry := langgraph
+	retry.name = "langgraph-retry"
+	retry.env = openAI(map[string]string{"SF_CHECKPOINT_DSN": checkpointDSN, "SF_RETRY_POLICY": "default"})
 	return []adapter{
-		{name: "langgraph", dir: "langgraph", script: script, topology: Topology{Checkpoints: true},
-			env: openAI(map[string]string{"SF_CHECKPOINT_DSN": checkpointDSN})},
+		langgraph,
+		retry,
 		{name: "temporal", dir: "temporal", script: script, topology: Topology{Temporal: true},
-			env: openAI(temporal, map[string]string{"OPENAI_AGENTS_DISABLE_TRACING": "1"})},
+			env:      openAI(temporal, map[string]string{"OPENAI_AGENTS_DISABLE_TRACING": "1"}),
+			recovery: Recovery{Store: temporalService, CallTimeout: temporalCallTimeout}},
 		claude,
 		noRetry,
-		{name: "pydantic", dir: "pydantic", script: script, env: openAI(quiet)},
+		{name: "pydantic", dir: "pydantic", script: script, env: openAI(quiet),
+			recovery: Recovery{NotApplicable: map[string]string{
+				StorePartition:   "persists nothing, so there is no checkpoint store or server to be cut off from",
+				Zombie:           "persists nothing, so there is no run another process could take over",
+				ConcurrentResume: "has no thread or session two processes could resume",
+			}}},
 		{name: "pydantic-temporal", dir: "pydantic-temporal", script: script, topology: Topology{Temporal: true},
-			env: openAI(temporal, quiet)},
+			env:      openAI(temporal, quiet),
+			recovery: Recovery{Store: temporalService, CallTimeout: pydanticCallTimeout}},
 	}
 }
 
@@ -124,6 +154,7 @@ func Adapter(d *Docker, name string, clientTimeout time.Duration) (AdapterColumn
 			},
 			// a later fault could follow the client's own timeout
 			Window: clientTimeout * 2 / 3,
+			Faults: a.recovery,
 		},
 	}
 	if a.transcript {

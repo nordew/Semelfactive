@@ -90,15 +90,21 @@ func compareCells(a, b Cell) int {
 		cmp.Compare(a.Effect, b.Effect), cmp.Compare(a.Arm, b.Arm))
 }
 
+// CellFault is the row a run belongs to: F0r is recorded with fault none and
+// told by its task.
+func CellFault(task, fault, effect string) string {
+	if fault == "none" && task == effect+repeatSuffix {
+		return IntentionalRepeat
+	}
+	return fault
+}
+
 // Summarize counts the runs of each cell, sorted by column, fault, effect and
 // arm.
 func Summarize(runs []Record) []Cell {
 	var cells []Cell
 	for _, r := range runs {
-		fault := r.Fault
-		if fault == "none" && r.Task == r.Effect+repeatSuffix {
-			fault = IntentionalRepeat
-		}
+		fault := CellFault(r.Task, r.Fault, r.Effect)
 		key := Cell{Column: r.Column, Fault: fault, Effect: r.Effect, Arm: r.Arm}
 		i, found := slices.BinarySearchFunc(cells, key, compareCells)
 		if !found {

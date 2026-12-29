@@ -213,6 +213,10 @@ type ContainerSpec struct {
 	Command []string
 	// Control also puts the container on the control network.
 	Control bool
+	// Volume is a directory that gets an anonymous volume of its own.
+	Volume string
+	// VolumesFrom is a container of the same project whose volumes are mounted.
+	VolumesFrom string
 }
 
 // Create creates a container in the network of a harness project.
@@ -229,6 +233,19 @@ func (d *Docker) Create(ctx context.Context, spec ContainerSpec) (string, error)
 	args = append(args, "--label", projectLabel+"="+spec.Project, "--label", serviceLabel+"=runtime")
 	for name, value := range spec.Env {
 		args = append(args, "--env", name+"="+value)
+	}
+	if spec.Volume != "" {
+		args = append(args, "--volume", spec.Volume)
+	}
+	if spec.VolumesFrom != "" {
+		project, err := d.projectOf(ctx, spec.VolumesFrom)
+		if err != nil {
+			return "", err
+		}
+		if project != spec.Project {
+			return "", fmt.Errorf("%w: volumes of %q, not %q", ErrForeignProject, project, spec.Project)
+		}
+		args = append(args, "--volumes-from", spec.VolumesFrom)
 	}
 	out, err := d.run(ctx, "", append(append(args, spec.Image), spec.Command...)...)
 	if err != nil {
@@ -268,7 +285,11 @@ func (d *Docker) up(ctx context.Context, project string, images Images) error {
 
 func (d *Docker) upWith(ctx context.Context, project string, images Images, t Topology) error {
 	file := scriptedStackFile(nextStage, images, t.Script)
-	_, err := d.compose(ctx, project, file, append(t.profiles(), "up", "-d", "--wait", "--wait-timeout", "180")...)
+	args := append(t.profiles(), "up", "-d", "--wait", "--wait-timeout", "180")
+	if len(images.Stack) > 0 {
+		args = append(args, "--pull", "never")
+	}
+	_, err := d.compose(ctx, project, file, args...)
 	return err
 }
 

@@ -41,10 +41,11 @@ const (
 
 // Errors a Spec that cannot run is reported with.
 var (
-	ErrSpec         = errors.New("bad run")
-	ErrNoGateway    = errors.New("the gateway arm needs sfgate, which arrives in phase 8")
-	ErrNoEndToEnd   = errors.New("not wired end to end yet")
-	ErrGatewayFault = errors.New("gateway faults arrive in phase 10")
+	ErrSpec      = errors.New("bad run")
+	ErrNoGateway = errors.New("the gateway arm needs sfgate, which arrives in phase 8")
+	// ErrNotApplicable is a cell the matrix records as n/a.
+	ErrNotApplicable = errors.New("the fault has no meaning in this column")
+	ErrGatewayFault  = errors.New("gateway faults arrive in phase 10")
 )
 
 // Errors that make a run INVALID.
@@ -70,7 +71,13 @@ type Options struct {
 	MaxBound    time.Duration
 	BarrierWait time.Duration
 	RunDeadline time.Duration
+	// RecoveryMargin is how far past the column's timeouts store_partition keeps
+	// the store cut and zombie the process stopped.
+	RecoveryMargin time.Duration
 }
+
+// InterruptedRun starts the run_end error of a run the operator cut short.
+const InterruptedRun = "interrupted"
 
 // DefaultOptions returns the values the brief records.
 func DefaultOptions() Options {
@@ -83,6 +90,8 @@ func DefaultOptions() Options {
 		MaxBound:      6 * time.Second,
 		BarrierWait:   30 * time.Second,
 		RunDeadline:   5 * time.Minute,
+
+		RecoveryMargin: 2 * time.Second,
 	}
 }
 
@@ -121,6 +130,11 @@ func (h *Harness) runOne(ctx context.Context, s *Stack, p plan, index int) (err 
 	if err := os.Mkdir(dir, 0o755); err != nil {
 		return fmt.Errorf("run directory: %w", err)
 	}
+	if h.OnRun != nil {
+		if err := h.OnRun(p.name(index)); err != nil {
+			return fmt.Errorf("record run: %w", err)
+		}
+	}
 	f, err := os.OpenFile(filepath.Join(dir, history.File), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if err != nil {
 		return fmt.Errorf("history: %w", err)
@@ -141,6 +155,11 @@ func (h *Harness) runOne(ctx context.Context, s *Stack, p plan, index int) (err 
 	end := history.Event{Type: history.RunEnd}
 	if runErr != nil {
 		end.Error = shorten(runErr.Error())
+		// only a run that the stop made fail is made again, one that failed on
+		// its own stays INVALID
+		if ctx.Err() != nil && errors.Is(runErr, context.Canceled) {
+			end.Error = InterruptedRun + ": " + end.Error
+		}
 		h.logf("%s: INVALID: %v", p.name(index), runErr)
 		// both files are always written, empty when the ledger cannot be read
 		dumpCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), cleanupTimeout)
@@ -168,7 +187,7 @@ func (h *Harness) drive(ctx context.Context, s *Stack, p plan, index int, rec *r
 		if err := call(ctx, s.control, http.MethodPost, s.double+"/control/arm", in, &armed); err != nil {
 			return nil, fmt.Errorf("arm: %w", err)
 		}
-		rec.add(history.Event{Type: history.FaultArmed, Fault: string(armed.Fault), DelayMS: armed.DelayMS})
+		rec.add(history.Event{Type: history.FaultArmed, Fault: string(p.fault), DelayMS: armed.DelayMS})
 	}
 
 	runtime, err := p.spec.Column.Start(ctx, s.slot(), RunSpec{RunID: runID, Task: p.task})
@@ -176,17 +195,24 @@ func (h *Harness) drive(ctx context.Context, s *Stack, p plan, index int, rec *r
 		return nil, err
 	}
 	held := false
+	var second Runtime
 	defer func() {
 		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), cleanupTimeout)
 		defer cancel()
-		// a runtime that outlived its run would write into the next one
-		cleanup = runtime.Close(ctx)
+		// a runtime that outlived its run would write into the next one. The
+		// second goes first, it may use the first one's volume.
+		if second != nil {
+			cleanup = second.Close(ctx)
+		}
+		cleanup = errors.Join(cleanup, runtime.Close(ctx))
 		if held {
 			// the run is INVALID already, and Close of the stack ends the hold anyway
 			_ = s.release(ctx, runID)
 		}
 	}()
 
+	var ends endings
+	waiting := []Runtime{runtime}
 	if p.armed() {
 		b, err := s.barrier(ctx, runID, h.Options.BarrierWait)
 		if err != nil {
@@ -197,17 +223,24 @@ func (h *Harness) drive(ctx context.Context, s *Stack, p plan, index int, rec *r
 		if err := runtime.ConfirmBarrier(ctx, b); err != nil {
 			return nil, fmt.Errorf("confirm barrier: %w", err)
 		}
-		if err := s.apply(ctx, p, runID, b, runtime, rec, &held); err != nil {
+		release := s.releaser(ctx, runID, rec, &held)
+		switch string(p.fault) {
+		case StorePartition, Zombie, ConcurrentResume:
+			waiting, second, err = s.recover(ctx, p, h.Options, b, runtime, rec, release, &ends)
+		default:
+			err = s.apply(ctx, p, runID, b, runtime, rec, release)
+		}
+		if err != nil {
 			return nil, err
 		}
 	}
 
-	report, err := runtime.Wait(ctx)
-	if err != nil {
+	if err := ends.wait(ctx, rec, waiting...); err != nil {
 		return nil, err
 	}
-	rec.add(history.Event{Type: history.RuntimeExit})
-	rec.add(history.Event{Type: history.RuntimeReported, Report: report})
+	if err := ends.err(); err != nil {
+		return nil, err
+	}
 
 	cut, err := s.quiesce(ctx, runID, h.Options.MaxBound)
 	if err != nil {
@@ -230,9 +263,9 @@ func (h *Harness) drive(ctx context.Context, s *Stack, p plan, index int, rec *r
 	return nil, ledger.WriteDump(dir, dump)
 }
 
-// apply puts the fault on a run held at its barrier and releases it
-func (s *Stack) apply(ctx context.Context, p plan, runID string, b ledger.Barrier, runtime Runtime, rec *recorder, held *bool) error {
-	release := func() error {
+// releaser lets the held request go and records it
+func (s *Stack) releaser(ctx context.Context, runID string, rec *recorder, held *bool) func() error {
+	return func() error {
 		if err := s.release(ctx, runID); err != nil {
 			return fmt.Errorf("release: %w", err)
 		}
@@ -240,20 +273,14 @@ func (s *Stack) apply(ctx context.Context, p plan, runID string, b ledger.Barrie
 		rec.add(history.Event{Type: history.FaultReleased})
 		return nil
 	}
+}
+
+// apply puts one of F1 to F7 on a run held at its barrier and releases it
+func (s *Stack) apply(ctx context.Context, p plan, runID string, b ledger.Barrier, runtime Runtime, rec *recorder, release func() error) error {
 	switch p.fault {
 	case ledger.KillPre, ledger.KillPost:
-		if err := runtime.Kill(ctx); err != nil {
+		if err := s.kill(ctx, p, b, runtime, rec); err != nil {
 			return err
-		}
-		// the ledger's clock is the one barrier_at was stamped by: one kernel
-		died, err := s.store.Now(ctx)
-		if err != nil {
-			return err
-		}
-		rec.add(history.Event{Type: history.FaultApplied})
-		rec.add(history.Event{Type: history.RuntimeExit})
-		if window := p.spec.Column.FaultWindow(); window > 0 && died.Sub(b.BarrierAt) > window {
-			return fmt.Errorf("%w: %s after the barrier, the bound is %s", errKillLate, died.Sub(b.BarrierAt), window)
 		}
 		if err := release(); err != nil {
 			return err

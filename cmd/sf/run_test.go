@@ -29,7 +29,7 @@ func TestRun_WhenTheFlagsCannotBeRun_ReturnsTheSentinel(t *testing.T) {
 	}{
 		{name: "gateway arm", extra: []string{"--arm", "gateway"}, want: nemesis.ErrNoGateway},
 		{name: "unknown column", extra: []string{"--column", "no-such-column"}, want: errColumn},
-		{name: "F8", extra: []string{"--fault", "store_partition"}, want: nemesis.ErrNoEndToEnd},
+		{name: "F8 on a column with no store", extra: []string{"--fault", "store_partition"}, want: nemesis.ErrNotApplicable},
 		{name: "G1", extra: []string{"--fault", "gateway_kill"}, want: nemesis.ErrGatewayFault},
 		{name: "no runs", extra: []string{"-n", "0"}, want: nemesis.ErrSpec},
 		{name: "max bound below zero", extra: []string{"--max-bound", "-1s"}, want: errRunUsage},

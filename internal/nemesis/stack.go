@@ -41,6 +41,9 @@ type Images struct {
 	Tools  string `json:"tools"`
 	// Runtime is the adapter's image, empty for a canary.
 	Runtime string `json:"runtime,omitempty"`
+	// Stack pins the images the stack file names itself, id by reference. Empty
+	// leaves them as they are named.
+	Stack map[string]string `json:"-"`
 }
 
 func stackFile(next string, images Images) string { return scriptedStackFile(next, images, "") }
@@ -48,8 +51,19 @@ func stackFile(next string, images Images) string { return scriptedStackFile(nex
 func scriptedStackFile(next string, images Images, script string) string {
 	// compose would read "$" as a variable; a JSON string is a YAML string
 	content, _ := json.Marshal(strings.ReplaceAll(script, "$", "$$")) // a string always marshals
+	file := composeFile
+	if len(images.Stack) > 0 {
+		file = stackImage.ReplaceAllStringFunc(file, func(line string) string {
+			m := stackImage.FindStringSubmatch(line)
+			id, ok := images.Stack[m[2]]
+			if !ok {
+				return line
+			}
+			return m[1] + `image: "` + id + `"` + "\n" + m[1] + "pull_policy: never"
+		})
+	}
 	return strings.NewReplacer("@NEXT_STAGE@", next, "@DOUBLE_IMAGE@", images.Double, "@TOOLS_IMAGE@", images.Tools,
-		"@SCRIPT@", string(content)).Replace(composeFile)
+		"@SCRIPT@", string(content)).Replace(file)
 }
 
 // BuildImages builds what a stack runs from the repository at root.
