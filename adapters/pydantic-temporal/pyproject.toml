@@ -1,0 +1,9 @@
+[project]
+name = "sf-adapter-pydantic-temporal"
+version = "0.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "pydantic-ai[temporal]==2.84.0",
+    "temporalio==1.38.0",
+    "httpx",
+]

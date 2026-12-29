@@ -184,6 +184,13 @@ func (h *Harness) Run(ctx context.Context, spec Spec) (err error) {
 	if err != nil {
 		return err
 	}
+	var topology Topology
+	if a, ok := p.spec.Column.(AdapterColumn); ok {
+		if a, err = a.build(ctx, h.Docker, h.Root); err != nil {
+			return err
+		}
+		p.spec.Column, images.Runtime, topology = a, a.container.Image, a.topologyFor(p.task)
+	}
 	names := make([]string, spec.Runs)
 	for i := range names {
 		names[i] = p.name(i)
@@ -203,7 +210,7 @@ func (h *Harness) Run(ctx context.Context, spec Spec) (err error) {
 	errs := make([]error, len(stacks))
 	var wg sync.WaitGroup
 	for i := range stacks {
-		wg.Go(func() { stacks[i], errs[i] = Up(ctx, h.Docker, newProjectName(), images) })
+		wg.Go(func() { stacks[i], errs[i] = UpWith(ctx, h.Docker, newProjectName(), images, topology) })
 	}
 	wg.Wait()
 	if err := errors.Join(errs...); err != nil {

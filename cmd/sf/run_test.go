@@ -28,7 +28,7 @@ func TestRun_WhenTheFlagsCannotBeRun_ReturnsTheSentinel(t *testing.T) {
 		want  error
 	}{
 		{name: "gateway arm", extra: []string{"--arm", "gateway"}, want: nemesis.ErrNoGateway},
-		{name: "unknown column", extra: []string{"--column", "langgraph"}, want: errColumn},
+		{name: "unknown column", extra: []string{"--column", "no-such-column"}, want: errColumn},
 		{name: "F8", extra: []string{"--fault", "store_partition"}, want: nemesis.ErrNoEndToEnd},
 		{name: "G1", extra: []string{"--fault", "gateway_kill"}, want: nemesis.ErrGatewayFault},
 		{name: "no runs", extra: []string{"-n", "0"}, want: nemesis.ErrSpec},

@@ -1,0 +1,1 @@
+{"name":"release-once","effects":[{"service":"deploy","op":"release","business_key":"rel-3001","expected":1}]}

@@ -1,0 +1,10 @@
+[project]
+name = "sf-adapter-temporal"
+version = "0.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "temporalio==1.38.0",
+    "temporalio-openai-agents==2.0.0",
+    "openai-agents>=0.22,<0.25",
+    "httpx",
+]

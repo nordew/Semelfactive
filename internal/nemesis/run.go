@@ -43,7 +43,7 @@ const (
 var (
 	ErrSpec         = errors.New("bad run")
 	ErrNoGateway    = errors.New("the gateway arm needs sfgate, which arrives in phase 8")
-	ErrNoEndToEnd   = errors.New("no end-to-end cell before phase 5: canaries have no checkpoint store")
+	ErrNoEndToEnd   = errors.New("not wired end to end yet")
 	ErrGatewayFault = errors.New("gateway faults arrive in phase 10")
 )
 

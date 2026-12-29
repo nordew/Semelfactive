@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	_ "embed"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -38,11 +39,17 @@ var errProjectExists = errors.New("compose project already has containers")
 type Images struct {
 	Double string `json:"sfdouble"`
 	Tools  string `json:"tools"`
+	// Runtime is the adapter's image, empty for a canary.
+	Runtime string `json:"runtime,omitempty"`
 }
 
-func stackFile(next string, images Images) string {
-	return strings.NewReplacer("@NEXT_STAGE@", next, "@DOUBLE_IMAGE@", images.Double, "@TOOLS_IMAGE@", images.Tools).
-		Replace(composeFile)
+func stackFile(next string, images Images) string { return scriptedStackFile(next, images, "") }
+
+func scriptedStackFile(next string, images Images, script string) string {
+	// compose would read "$" as a variable; a JSON string is a YAML string
+	content, _ := json.Marshal(strings.ReplaceAll(script, "$", "$$")) // a string always marshals
+	return strings.NewReplacer("@NEXT_STAGE@", next, "@DOUBLE_IMAGE@", images.Double, "@TOOLS_IMAGE@", images.Tools,
+		"@SCRIPT@", string(content)).Replace(composeFile)
 }
 
 // BuildImages builds what a stack runs from the repository at root.
@@ -61,11 +68,12 @@ func (d *Docker) BuildImages(ctx context.Context, root string) (Images, error) {
 // Stack is one compose project of the harness: ledger, doubles, toxiproxy and
 // hop. It runs one run at a time.
 type Stack struct {
-	Project string
-	docker  *Docker
-	images  Images
-	pool    *pgxpool.Pool
-	store   *ledger.Store
+	Project  string
+	docker   *Docker
+	images   Images
+	topology Topology
+	pool     *pgxpool.Pool
+	store    *ledger.Store
 	// published ports of the control APIs
 	control *http.Client
 	double  string
@@ -77,7 +85,12 @@ func newProjectName() string { return ProjectPrefix + strings.ToLower(rand.Text(
 
 // Up creates the stack of a new project and waits until it is healthy. A
 // failure leaves nothing behind.
-func Up(ctx context.Context, d *Docker, project string, images Images) (_ *Stack, err error) {
+func Up(ctx context.Context, d *Docker, project string, images Images) (*Stack, error) {
+	return UpWith(ctx, d, project, images, Topology{})
+}
+
+// UpWith is Up for a slot that holds the backends of a topology too.
+func UpWith(ctx context.Context, d *Docker, project string, images Images, topology Topology) (_ *Stack, err error) {
 	if err := ownProject(project); err != nil {
 		return nil, err
 	}
@@ -89,13 +102,13 @@ func Up(ctx context.Context, d *Docker, project string, images Images) (_ *Stack
 	if len(existing) > 0 {
 		return nil, fmt.Errorf("%w: %s", errProjectExists, project)
 	}
-	s := &Stack{Project: project, docker: d, images: images}
+	s := &Stack{Project: project, docker: d, images: images, topology: topology}
 	defer func() {
 		if err != nil {
 			err = errors.Join(err, s.Down(ctx))
 		}
 	}()
-	if err := d.up(ctx, project, images); err != nil {
+	if err := d.upWith(ctx, project, images, topology); err != nil {
 		return nil, err
 	}
 	var dbAddr, doubleAddr, hopAddr, toxiAddr string
@@ -133,6 +146,11 @@ func (s *Stack) createProxies(ctx context.Context, timeout time.Duration) error 
 	if err := s.toxi.Create(ctx, "a", "0.0.0.0:8666", "hop:8090"); err != nil {
 		return err
 	}
+	for _, p := range s.topology.proxies() {
+		if err := s.toxi.Create(ctx, p.name, p.listen, p.upstream); err != nil {
+			return err
+		}
+	}
 	// only on the control network, or a runtime could go around the faults
 	return s.toxi.Create(ctx, "b", "toxiproxy-control:8667", "sfdouble:8080")
 }
@@ -165,30 +183,20 @@ func (s *Stack) Reset(ctx context.Context) error {
 	if err := s.toxi.Reset(ctx); err != nil {
 		return err
 	}
+	if err := s.resetBackends(ctx); err != nil {
+		return err
+	}
 	return s.hop.reset(ctx)
 }
 
 // truncate deletes the ledger's rows. It goes through the project's own
 // container and takes no DSN, so no other database can be reached.
 func (s *Stack) truncate(ctx context.Context) error {
-	if err := ownProject(s.Project); err != nil {
-		return err
-	}
-	found, err := s.docker.containers(ctx, s.Project, "postgres-ledger")
+	id, err := s.service(ctx, "postgres-ledger")
 	if err != nil {
 		return err
 	}
-	if len(found) != 1 {
-		return fmt.Errorf("project %s has %d ledger containers", s.Project, len(found))
-	}
-	project, err := s.docker.projectOf(ctx, found[0])
-	if err != nil {
-		return err
-	}
-	if project != s.Project {
-		return fmt.Errorf("%w: ledger container of %q, not %q", ErrForeignProject, project, s.Project)
-	}
-	_, err = s.docker.Exec(ctx, found[0], "psql", "-U", "ledger", "-d", "ledger", "-v", "ON_ERROR_STOP=1",
+	_, err = s.docker.Exec(ctx, id, "psql", "-U", "ledger", "-d", "ledger", "-v", "ON_ERROR_STOP=1",
 		"-c", "TRUNCATE effect, request_log RESTART IDENTITY")
 	return err
 }

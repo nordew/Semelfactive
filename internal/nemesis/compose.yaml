@@ -63,6 +63,7 @@ services:
     ports: ["127.0.0.1::8474"]
     networks:
       service: {}
+      backend: {}
       control:
         aliases: [toxiproxy-control]
         # the published API port is forwarded to this network's address
@@ -72,7 +73,49 @@ services:
       # the image has no shell; its own CLI exits non-zero when the API does not answer
       test: ["CMD", "/toxiproxy-cli", "-host=http://toxiproxy-control:8474", "list"]
 
+  # what only an adapter's slot holds. A runtime reaches it through toxiproxy,
+  # and it reaches nothing that judges a runtime.
+  aimock:
+    image: ghcr.io/copilotkit/aimock:1.62.0
+    profiles: [aimock]
+    command: ["--fixtures", "/script.json", "--host", "0.0.0.0", "--strict"]
+    configs:
+      - source: script
+        target: /script.json
+    networks: [backend]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4010/ready"]
+
+  checkpoints:
+    image: postgres:19.0
+    profiles: [checkpoints]
+    environment:
+      POSTGRES_USER: sf
+      POSTGRES_PASSWORD: sf-local-only
+      POSTGRES_DB: checkpoints
+    networks: [backend]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sf", "-d", "checkpoints"]
+
+  # in memory on purpose: a restart is its reset
+  temporal:
+    image: temporalio/temporal:1.11.0
+    profiles: [temporal]
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--log-level", "error"]
+    networks: [backend]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "127.0.0.1:7233"]
+
+configs:
+  script:
+    content: @SCRIPT@
+
 networks:
+  backend:
+    internal: true
   # no route out, so no published port of the control side through the host
   service:
     internal: true

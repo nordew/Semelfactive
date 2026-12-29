@@ -1,0 +1,1 @@
+{"name":"send-once","effects":[{"service":"mail","op":"send","business_key":"msg-2001","expected":1}]}

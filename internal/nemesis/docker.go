@@ -169,6 +169,12 @@ func (d *Docker) StartTogether(ctx context.Context, containers ...string) error 
 	return errors.Join(errs...)
 }
 
+// Restart stops a container at once and starts it again.
+func (d *Docker) Restart(ctx context.Context, container string) error {
+	_, err := d.act(ctx, container, "restart", "-t", "0", container)
+	return err
+}
+
 // Remove kills and removes a container and its anonymous volumes.
 func (d *Docker) Remove(ctx context.Context, container string) error {
 	_, err := d.act(ctx, container, "rm", "-f", "-v", container)
@@ -257,7 +263,12 @@ func (d *Docker) compose(ctx context.Context, project, file string, args ...stri
 }
 
 func (d *Docker) up(ctx context.Context, project string, images Images) error {
-	_, err := d.compose(ctx, project, stackFile(nextStage, images), "up", "-d", "--wait", "--wait-timeout", "180")
+	return d.upWith(ctx, project, images, Topology{})
+}
+
+func (d *Docker) upWith(ctx context.Context, project string, images Images, t Topology) error {
+	file := scriptedStackFile(nextStage, images, t.Script)
+	_, err := d.compose(ctx, project, file, append(t.profiles(), "up", "-d", "--wait", "--wait-timeout", "180")...)
 	return err
 }
 

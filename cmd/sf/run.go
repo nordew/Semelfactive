@@ -52,11 +52,9 @@ func runCommand(args []string, out io.Writer, g grader) error {
 	}
 
 	docker := nemesis.NewDocker()
-	switch canaries.Kind(column) {
-	case canaries.Perfect, canaries.BlindRetry, canaries.GiveUp:
-		spec.Column = nemesis.Canary(docker, canaries.Kind(column), options.ClientTimeout)
-	default:
-		return fmt.Errorf("%w %q", errColumn, column)
+	var err error
+	if spec.Column, err = columnByName(docker, column, options.ClientTimeout); err != nil {
+		return err
 	}
 	if tag == "" {
 		tag = fmt.Sprintf("%s-%s-%s", column, spec.Fault, time.Now().UTC().Format("20060102T150405"))
@@ -69,6 +67,18 @@ func runCommand(args []string, out io.Writer, g grader) error {
 		return err
 	}
 	return report(filepath.Join(results, tag), filepath.Join(root, "tasks"), out, g)
+}
+
+// columnByName is the registry of --column
+func columnByName(d *nemesis.Docker, name string, clientTimeout time.Duration) (nemesis.Column, error) {
+	switch kind := canaries.Kind(name); kind {
+	case canaries.Perfect, canaries.BlindRetry, canaries.GiveUp:
+		return nemesis.Canary(d, kind, clientTimeout), nil
+	}
+	if column, ok := nemesis.Adapter(d, name, clientTimeout); ok {
+		return column, nil
+	}
+	return nil, fmt.Errorf("%w %q", errColumn, name)
 }
 
 // report grades the whole tag as sf rescore does, prints its cells and fails on

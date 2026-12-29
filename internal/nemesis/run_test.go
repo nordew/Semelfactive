@@ -344,7 +344,7 @@ func TestPrepare_WhenTheSpecCannotRun_ReturnsTheSentinel(t *testing.T) {
 		{name: "gateway_kill", change: func(s *Spec) { s.Fault = "gateway_kill" }, want: ErrGatewayFault},
 		{name: "gateway_store_partition", change: func(s *Spec) { s.Fault = "gateway_store_partition" }, want: ErrGatewayFault},
 		{name: "unknown fault", change: func(s *Spec) { s.Fault = "meteor" }, want: ErrSpec},
-		{name: "effect without a task", change: func(s *Spec) { s.Effect = "send" }, want: ErrSpec},
+		{name: "effect without a task", change: func(s *Spec) { s.Effect = "refund" }, want: ErrSpec},
 		{name: "no runs", change: func(s *Spec) { s.Runs = 0 }, want: ErrSpec},
 		{name: "no slots", change: func(s *Spec) { s.Slots = 0 }, want: ErrSpec},
 		{name: "no column", change: func(s *Spec) { s.Column = nil }, want: ErrSpec},

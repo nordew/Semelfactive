@@ -1,4 +1,4 @@
-.PHONY: up down lint test check-oracles mutation spec
+.PHONY: up down lint test check-oracles mutation spec check-adapters
 
 MUTATION_PKG := ./internal/checker
 # percent: plan phase 3, both for efficacy (killed of those tested) and for coverage
@@ -28,6 +28,10 @@ lint:
 # -count=1: a cached pass would not draw new generated cases
 test:
 	go test -race -count=1 ./...
+
+# phase 5: builds the adapter images and runs every column, minutes. Not in CI.
+check-adapters:
+	./scripts/check-adapters.sh
 
 check-oracles:
 	go test -count=1 ./internal/checker/... -rapid.checks=10000
