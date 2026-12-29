@@ -224,53 +224,29 @@ func (d *Double) apply(ctx context.Context, runID string, e Effect) (_ action, e
 		defer d.finish(p)
 	}
 
-	var reqs []Request
-	// settled before the reply is written, so a caller never sees a reply for a pending request
-	defer func() {
-		for _, req := range reqs {
-			err = errors.Join(err, d.settle(ctx, req))
-		}
-	}()
-	// deliver logs one received request. It is queued for settling first, because
-	// an insert that reports an error may still have landed.
-	deliver := func(id string) (Request, error) {
-		req := Request{ID: id, RunID: runID, ReceivedAt: time.Now(), Fault: fault}
-		reqs = append(reqs, req)
-		return req, d.call(ctx, req, "receive", func(ctx context.Context) error { return d.ledger.Receive(ctx, req) })
-	}
-	commit := func(req Request) error {
-		delivered := e
-		delivered.RequestID = req.ID
-		return d.call(ctx, req, "commit", func(ctx context.Context) error { return d.ledger.Commit(ctx, delivered) })
-	}
-
-	req, err := deliver(e.RequestID)
-	if err != nil {
+	req := Request{ID: e.RequestID, RunID: runID, ReceivedAt: time.Now(), Fault: fault}
+	// settled before the reply is written, so a caller never sees a reply for a pending request.
+	// Queued before the insert, because one that reports an error may still have landed.
+	defer func() { err = errors.Join(err, d.settle(ctx, req)) }()
+	if err := d.call(ctx, req, "receive", func(ctx context.Context) error { return d.ledger.Receive(ctx, req) }); err != nil {
 		return answer500, err
 	}
-	// hold reports the barrier for the first delivery and keeps every delivery at it
-	hold := func() error { return d.hold(ctx, p, reqs) }
+	commit := func() error {
+		return d.call(ctx, req, "commit", func(ctx context.Context) error { return d.ledger.Commit(ctx, e) })
+	}
+	hold := func() error { return d.hold(ctx, p, req) }
 
 	switch fault {
 	case FaultNone:
-		if err := commit(req); err != nil {
+		if err := commit(); err != nil {
 			return answer500, err
 		}
 		return answerOK, nil
 	case KillPre:
 		return cutConnection, hold()
-	case KillPost, TimeoutPost, HTTP500Post, DuplicateDelivery:
-		if err := commit(req); err != nil {
+	case KillPost, TimeoutPost, HTTP500Post:
+		if err := commit(); err != nil {
 			return answer500, err
-		}
-		if fault == DuplicateDelivery {
-			again, err := deliver(newRequestID())
-			if err != nil {
-				return answer500, err
-			}
-			if err := commit(again); err != nil {
-				return answer500, err
-			}
 		}
 		after := answerOK
 		switch fault {
@@ -284,7 +260,9 @@ func (d *Double) apply(ctx context.Context, runID string, e Effect) (_ action, e
 			return cutConnection, err
 		}
 		return after, nil
-	case TimeoutLate, TimeoutLateTail:
+	case TimeoutLate, TimeoutLateTail, DuplicateDelivery:
+		// duplicate_delivery waits no delay: the hold only gives the harness the
+		// moment to switch its hop on, which makes the second delivery
 		if err := hold(); err != nil {
 			return cutConnection, err
 		}
@@ -293,7 +271,7 @@ func (d *Double) apply(ctx context.Context, runID string, e Effect) (_ action, e
 		case <-d.life.Done():
 			return cutConnection, errInterrupted
 		}
-		if err := commit(req); err != nil {
+		if err := commit(); err != nil {
 			return answer500, err
 		}
 		return answerOK, nil
@@ -303,25 +281,21 @@ func (d *Double) apply(ctx context.Context, runID string, e Effect) (_ action, e
 }
 
 // hold reports the barrier and blocks until the harness releases it
-func (d *Double) hold(ctx context.Context, p *plan, reqs []Request) error {
+func (d *Double) hold(ctx context.Context, p *plan, req Request) error {
 	at := time.Now()
-	for _, req := range reqs {
-		err := d.call(ctx, req, "mark_barrier", func(ctx context.Context) error { return d.ledger.MarkBarrier(ctx, req.ID, at) })
-		if err != nil {
-			return err
-		}
+	err := d.call(ctx, req, "mark_barrier", func(ctx context.Context) error { return d.ledger.MarkBarrier(ctx, req.ID, at) })
+	if err != nil {
+		return err
 	}
-	p.info = Barrier{RunID: reqs[0].RunID, RequestID: reqs[0].ID, Fault: p.fault, DelayMS: p.delay.Milliseconds(), BarrierAt: at}
+	p.info = Barrier{RunID: req.RunID, RequestID: req.ID, Fault: p.fault, DelayMS: p.delay.Milliseconds(), BarrierAt: at}
 	limit := time.After(d.cfg.MaxHold)
 	close(p.reached)
 	if err := d.wait(p, limit); err != nil {
 		return err
 	}
 	released := time.Now()
-	for _, req := range reqs {
-		// release was already acknowledged, so the fault goes on. call records the failure.
-		_ = d.call(ctx, req, "mark_released", func(ctx context.Context) error { return d.ledger.MarkReleased(ctx, req.ID, released) })
-	}
+	// release was already acknowledged, so the fault goes on. call records the failure.
+	_ = d.call(ctx, req, "mark_released", func(ctx context.Context) error { return d.ledger.MarkReleased(ctx, req.ID, released) })
 	return nil
 }
 

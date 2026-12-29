@@ -12,6 +12,7 @@ import (
 	"slices"
 
 	"github.com/nordew/semelfactive/internal/ledger"
+	"github.com/nordew/semelfactive/internal/nemesis"
 )
 
 // matrixFile is the graded summary of a tag, next to its run directories
@@ -19,27 +20,47 @@ const matrixFile = "matrix.jsonl"
 
 var errNoRuns = errors.New("no run directories")
 
-// rescore grades every run directory of a tag and rewrites its matrix. It
-// writes nothing unless every run can be graded, so that none drops out, and
-// reports all that cannot.
+// rescore grades every run directory of a tag and rewrites its matrix and its
+// cells.
 func rescore(args []string, out io.Writer, g grader) error {
+	return rescoreAndWarn(args, out, os.Stderr, g)
+}
+
+// rescoreAndWarn names a void cell on warn and does not fail for it: a rescore
+// of a tag that holds wrong canary runs succeeds.
+func rescoreAndWarn(args []string, out, warn io.Writer, g grader) error {
 	tag, tasksDir, err := parse(args, g)
 	if err != nil {
 		return err
 	}
+	cells, err := rescoreTag(tag, tasksDir, out, g)
+	if err != nil {
+		return err
+	}
+	if void := voidCells(cells); void != nil {
+		if _, err := fmt.Fprintln(warn, "sf: warning:", void); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// rescoreTag writes nothing unless every run can be graded, so that none drops
+// out, and reports all that cannot. It returns the cells it wrote.
+func rescoreTag(tag, tasksDir string, out io.Writer, g grader) ([]nemesis.Cell, error) {
 	// a trailing separator would make Lstat follow the link
 	tag = filepath.Clean(tag)
 	info, err := os.Lstat(tag)
 	if err != nil {
-		return fmt.Errorf("rescore: %w", err)
+		return nil, fmt.Errorf("rescore: %w", err)
 	}
 	// the matrix would be written wherever the link points
 	if info.Mode()&os.ModeSymlink != 0 {
-		return fmt.Errorf("%s: %w", tag, errTagLink)
+		return nil, fmt.Errorf("%s: %w", tag, errTagLink)
 	}
 	entries, err := os.ReadDir(tag)
 	if err != nil {
-		return fmt.Errorf("rescore: %w", err)
+		return nil, fmt.Errorf("rescore: %w", err)
 	}
 	runs := map[string]record{}
 	var failures []error
@@ -70,16 +91,16 @@ func rescore(args []string, out io.Writer, g grader) error {
 		runs[r.RunID] = r
 	}
 	if len(failures) > 0 {
-		return fmt.Errorf("%d of %d run directories refused or failed, %s not written:\n%w",
+		return nil, fmt.Errorf("%d of %d run directories refused or failed, %s not written:\n%w",
 			len(failures), total, matrixFile, errors.Join(failures...))
 	}
 	if len(runs) == 0 {
-		return fmt.Errorf("%s: %w", tag, errNoRuns)
+		return nil, fmt.Errorf("%s: %w", tag, errNoRuns)
 	}
 	path := filepath.Join(tag, matrixFile)
 	previous, err := readMatrix(path)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	var matrix, report bytes.Buffer
@@ -88,7 +109,7 @@ func rescore(args []string, out io.Writer, g grader) error {
 	for _, id := range slices.Sorted(maps.Keys(runs)) {
 		r := runs[id]
 		if err := enc.Encode(r); err != nil {
-			return fmt.Errorf("write matrix: %w", err)
+			return nil, fmt.Errorf("write matrix: %w", err)
 		}
 		fmt.Fprintln(&report, id, r.result())
 		old, ok := previous[id]
@@ -113,10 +134,51 @@ func rescore(args []string, out io.Writer, g grader) error {
 	fmt.Fprintf(&report, "%d runs, %d changed, %d added, %d removed\n", len(runs), len(changed), len(added), len(removed))
 
 	if err := replace(path, matrix.Bytes()); err != nil {
-		return fmt.Errorf("write matrix: %w", err)
+		return nil, fmt.Errorf("write matrix: %w", err)
+	}
+	cells, err := writeCells(tag, slices.Collect(maps.Values(runs)))
+	if err != nil {
+		return nil, err
 	}
 	_, err = out.Write(report.Bytes())
-	return err
+	return cells, err
+}
+
+// voidCells names every canary cell that is not as fixed
+func voidCells(cells []nemesis.Cell) error {
+	var void []error
+	for _, c := range cells {
+		if c.Void {
+			void = append(void, fmt.Errorf("%w: %s: expected %s", errVoid, cellName(c), c.Expected))
+		}
+	}
+	return errors.Join(void...)
+}
+
+func cellName(c nemesis.Cell) string {
+	return fmt.Sprintf("%s %s %s %s", c.Column, c.Fault, c.Effect, c.Arm)
+}
+
+// writeCells summarizes the graded runs of a tag into its cells file
+func writeCells(tag string, runs []record) ([]nemesis.Cell, error) {
+	records := make([]nemesis.Record, 0, len(runs))
+	for _, r := range runs {
+		records = append(records, nemesis.Record{
+			Column: r.Column, Task: r.Task, Fault: r.Fault, Effect: r.Effect, Arm: r.Arm, Verdict: r.Verdict,
+		})
+	}
+	cells := nemesis.Summarize(records)
+	var lines bytes.Buffer
+	enc := json.NewEncoder(&lines)
+	for _, c := range cells {
+		if err := enc.Encode(c); err != nil {
+			return nil, fmt.Errorf("write cells: %w", err)
+		}
+	}
+	if err := replace(filepath.Join(tag, cellsFile), lines.Bytes()); err != nil {
+		return nil, fmt.Errorf("write cells: %w", err)
+	}
+	return cells, nil
 }
 
 // same compares what result does not show

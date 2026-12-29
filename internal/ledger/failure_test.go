@@ -21,7 +21,6 @@ var errInjected = errors.New("injected ledger failure")
 type faulty struct {
 	Ledger
 	method string
-	skip   int  // calls that succeed first
 	times  int  // calls that fail after those
 	lands  bool // the write happens although the call reports an error
 
@@ -37,7 +36,7 @@ func (f *faulty) call(method string, op func() error) error {
 	n := f.calls
 	f.calls++
 	f.mu.Unlock()
-	if n < f.skip || n >= f.skip+f.times {
+	if n >= f.times {
 		return op()
 	}
 	if f.lands {
@@ -155,7 +154,6 @@ func TestWrite_WhenOneLedgerCallFails_RepliesRecordsAndReportsIt(t *testing.T) {
 		name     string
 		arm      string
 		method   string
-		skip     int
 		release  bool // the fault reaches its barrier
 		status   int
 		effects  int
@@ -173,12 +171,12 @@ func TestWrite_WhenOneLedgerCallFails_RepliesRecordsAndReportsIt(t *testing.T) {
 		{name: "late released still commits", arm: late, method: "MarkReleased", release: true, status: 200, effects: 1, outcomes: []string{"committed"}, op: "mark_released"},
 		{name: "tail released still commits", arm: tail, method: "MarkReleased", release: true, status: 200, effects: 1, outcomes: []string{"committed"}, op: "mark_released"},
 		{name: "late commit", arm: late, method: "Commit", release: true, status: 500, outcomes: []string{"dropped"}, op: "commit"},
-		{name: "second delivery receive", arm: twin, method: "Receive", skip: 1, status: 500, effects: 1, outcomes: []string{"committed", "dropped"}, op: "receive"},
-		{name: "second delivery commit", arm: twin, method: "Commit", skip: 1, status: 500, effects: 1, outcomes: []string{"committed", "dropped"}, op: "commit"},
+		{name: "duplicate_delivery barrier", arm: twin, method: "MarkBarrier", outcomes: []string{"dropped"}, op: "mark_barrier"},
+		{name: "duplicate_delivery commit", arm: twin, method: "Commit", release: true, status: 500, outcomes: []string{"dropped"}, op: "commit"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			r := newFaultyRig(t, &faulty{method: tt.method, skip: tt.skip, times: 1})
+			r := newFaultyRig(t, &faulty{method: tt.method, times: 1})
 			if tt.arm != "" {
 				r.arm(tt.arm)
 			}

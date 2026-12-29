@@ -1,10 +1,13 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/nordew/semelfactive/internal/checker"
 )
@@ -28,6 +31,15 @@ func dispatch(args []string, out io.Writer, g grader) error {
 		return grade(args[1:], out, g)
 	case "rescore":
 		return rescore(args[1:], out, g)
+	case "run":
+		return runCommand(args[1:], out, g)
+	case "hop":
+		if len(args) != 2 {
+			return errHopUsage
+		}
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		return hopCommand(ctx, args[1], os.Getenv)
 	default:
 		return fmt.Errorf("unknown subcommand %q", args[0])
 	}

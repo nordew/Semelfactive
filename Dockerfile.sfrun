@@ -1,0 +1,18 @@
+# What the harness runs besides the doubles: the hop (sf) and the canaries.
+FROM golang:1.27.5 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY canaries ./canaries
+COPY cmd/sf ./cmd/sf
+COPY internal ./internal
+COPY tasks ./tasks
+RUN CGO_ENABLED=0 go build -trimpath -o /out/sf ./cmd/sf && \
+    CGO_ENABLED=0 go build -trimpath -o /out/canary ./canaries/canary && \
+    mkdir /out/state
+
+FROM scratch
+COPY --from=build /out/sf /out/canary /
+# the canary that must not resend keeps its record here
+COPY --from=build --chown=65532:65532 /out/state /state
+USER 65532:65532

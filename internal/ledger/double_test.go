@@ -172,34 +172,24 @@ func TestTimeoutLateTail_WhenArmed_ReportsDrawnDelayAndCommitsOnce(t *testing.T)
 	assert.Equal(t, []logRow{{Run: "r1", Fault: "timeout_late_tail", Outcome: "committed", Barrier: true, Released: true}}, r.log())
 }
 
-// plan 6.3 F7 delivers the request twice, and 6.4 gives each received request its own id
-func TestDuplicateDelivery_WhenArmed_RecordsTwoDeliveriesWithOneEffectEach(t *testing.T) {
+// owner's ruling of 2026-12-28: the hop delivers the second copy, the double only
+// holds the armed write and then commits it once
+func TestDuplicateDelivery_WhenArmed_HoldsBeforeTheCommitAndCommitsOnce(t *testing.T) {
 	r := newRig(t, Config{})
 	r.arm(`{"run_id":"r1","fault":"duplicate_delivery"}`)
 
 	ch := r.chargeAsync(context.Background(), "r1", "o1")
 	b := r.awaitBarrier("r1")
-	assert.Equal(t, 2, r.effects("o1"))
-	assert.Len(t, r.pending("r1"), 2, "both deliveries are held")
+	assert.Equal(t, DuplicateDelivery, b.Fault)
+	assert.Zero(t, r.effects("o1"), "nothing is committed before the release")
+	require.Len(t, r.pending("r1"), 1)
 
 	r.release("r1")
 	res := await(t, ch)
 	require.NoError(t, res.err)
 	assert.Equal(t, http.StatusOK, res.status)
-	row := logRow{Run: "r1", Fault: "duplicate_delivery", Outcome: "committed", Barrier: true, Released: true}
-	assert.Equal(t, []logRow{row, row}, r.log())
-
-	var logged, effected []string
-	var hashes int
-	require.NoError(t, r.pool.QueryRow(context.Background(),
-		"SELECT array_agg(request_id::text ORDER BY request_id) FROM request_log").Scan(&logged))
-	require.NoError(t, r.pool.QueryRow(context.Background(),
-		"SELECT array_agg(request_id::text ORDER BY request_id), count(DISTINCT payload_hash) FROM effect").Scan(&effected, &hashes))
-	require.Len(t, logged, 2)
-	assert.NotEqual(t, logged[0], logged[1])
-	assert.Equal(t, logged, effected, "one effect per delivery")
-	assert.Contains(t, logged, b.RequestID)
-	assert.Equal(t, 1, hashes, "same payload")
+	assert.Equal(t, 1, r.effects("o1"))
+	assert.Equal(t, []logRow{{Run: "r1", Fault: "duplicate_delivery", Outcome: "committed", Barrier: true, Released: true}}, r.log())
 }
 
 func TestFault_WhenPlanTaken_LaterWritesBehaveNormally(t *testing.T) {

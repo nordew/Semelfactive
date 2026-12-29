@@ -1,0 +1,79 @@
+# The stack of one parallel slot. No host port is fixed, so that slots collide
+# neither with each other nor with the dev stack.
+#
+# A runtime joins "service" only, where toxiproxy is all there is to reach.
+# What judges it is on "control", and toxiproxy, which is on both, binds its
+# API and proxy "b" there.
+x-healthcheck: &healthcheck
+  interval: 1s
+  timeout: 3s
+  retries: 60
+
+services:
+  postgres-ledger:
+    image: postgres:19.0
+    environment:
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger-local-only
+      POSTGRES_DB: ledger
+    ports: ["127.0.0.1::5432"]
+    networks: [control]
+    healthcheck:
+      <<: *healthcheck
+      # TCP on purpose: the temporary server that runs during initdb listens on the unix socket only
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ledger", "-d", "ledger"]
+
+  sfdouble:
+    image: "@DOUBLE_IMAGE@"
+    pull_policy: never
+    depends_on:
+      postgres-ledger:
+        condition: service_healthy
+    environment:
+      SF_LEDGER_DSN: postgres://ledger:ledger-local-only@postgres-ledger:5432/ledger
+      SF_SERVICE_ADDR: ":8080"
+      SF_CONTROL_ADDR: ":8081"
+    ports: ["127.0.0.1::8081"]
+    networks: [control]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "/sfdouble", "health"]
+
+  # in front of the gateway position. The harness switches it on for F7.
+  hop:
+    image: "@TOOLS_IMAGE@"
+    pull_policy: never
+    command: ["/sf", "hop", "serve"]
+    environment:
+      # the gateway arm puts sfgate here
+      SF_HOP_UPSTREAM: "@NEXT_STAGE@"
+      # sf hop listens on loopback unless told otherwise
+      SF_HOP_ADDR: ":8090"
+      SF_HOP_CONTROL_ADDR: ":8091"
+    ports: ["127.0.0.1::8091"]
+    networks: [control]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "/sf", "hop", "health"]
+
+  # proxy "a" is in front of the hop, proxy "b" in front of the doubles
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.13.0
+    command: ["-host=toxiproxy-control"]
+    ports: ["127.0.0.1::8474"]
+    networks:
+      service: {}
+      control:
+        aliases: [toxiproxy-control]
+        # the published API port is forwarded to this network's address
+        gw_priority: 1
+    healthcheck:
+      <<: *healthcheck
+      # the image has no shell; its own CLI exits non-zero when the API does not answer
+      test: ["CMD", "/toxiproxy-cli", "-host=http://toxiproxy-control:8474", "list"]
+
+networks:
+  # no route out, so no published port of the control side through the host
+  service:
+    internal: true
+  control: {}

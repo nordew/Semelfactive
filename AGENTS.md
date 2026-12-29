@@ -51,6 +51,7 @@ A change to any of them needs `make check-oracles` and `make mutation` green, `m
 - `make mutation` runs gremlins v0.10.2 on `internal/checker` with a 90 percent gate. Needs `make up`.
 - `make spec` typechecks `spec/ledger.qnt` and checks its invariants by random simulation (Quint 0.35.1 through `npx`, needs node). Not in CI.
 - `make test` runs `go test -race -count=1 ./...`. It needs `make up` first: the ledger and checker tests fail without `postgres-ledger` (DSN in `SF_LEDGER_DSN`).
+- `make test` needs a docker daemon: `internal/nemesis` builds images and runs its own `sfrun-` compose projects.
 - `scripts/check-timeout-post.sh` commits one charge under `timeout_post` against the running stack and checks the ledger.
 
 Host ports bind to 127.0.0.1. Override them with `SF_PG_INTENT_PORT` (55440), `SF_PG_LEDGER_PORT` (55441), `SF_TOXIPROXY_PORT` (8474), `SF_JAEGER_UI_PORT` (16686), `SF_OTLP_GRPC_PORT` (4317), `SF_OTLP_HTTP_PORT` (4318), `SF_AIMOCK_PORT` (4010), `SF_DOUBLE_PORT` (55480), `SF_DOUBLE_CONTROL_PORT` (55481). `sfdouble` reads `SF_READ_BILLING`, `SF_READ_MAIL`, `SF_READ_DEPLOY` (`immediate`, `eventual:<lag>` or `none`) and `SF_MAX_HOLD` (10m). Do not set `container_name`: parallel runs are separated by compose project name.

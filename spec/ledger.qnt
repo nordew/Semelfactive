@@ -7,7 +7,9 @@ module ledger {
   pure val KEYS = Set("order-1", "order-2")
   // F7 duplicate_delivery needs no fault here: by the owner's ruling of
   // 2026-12-28 a duplicating hop delivers one call twice, which is two receives
-  // of one key.
+  // of one key. The double's plan of that name only holds the armed write before
+  // its commit, the shape of a late commit with no delay, so that the harness
+  // can switch the hop on.
   pure val FAULTS =
     Set("none", "kill_pre", "kill_post", "timeout_post", "http500_post", "timeout_late", "timeout_late_tail")
   // the writes that commit, then hold the response
