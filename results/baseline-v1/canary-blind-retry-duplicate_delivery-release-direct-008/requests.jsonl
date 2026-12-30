@@ -1,0 +1,2 @@
+{"request_id":"cf208e3c-ffe7-4d84-a007-163ffaa74e8b","run_id":"252m3vkfd55357kxrnkbodypay","received_at":"2026-12-29T20:32:57.467256+04:00","fault":"duplicate_delivery","barrier_at":"2026-12-29T20:32:57.468296+04:00","released_at":"2026-12-29T20:32:57.470235+04:00","outcome":"committed"}
+{"request_id":"1a83513c-61c1-454d-aee6-238cb7e7a2e9","run_id":"252m3vkfd55357kxrnkbodypay","received_at":"2026-12-29T20:32:57.473515+04:00","fault":"none","outcome":"committed"}

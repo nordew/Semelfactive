@@ -1,0 +1,8 @@
+{"type":"run_start","run_id":"xpucslpiz2og7ufqzmj6lz5iiy","time":"2026-12-30T06:56:10.957485+04:00","seq":1,"actor":"harness","task":"charge-once","task_hash":"46f0e9451bc9af2bb0c29410699f40977b6f26c9e3c061c6546e5b3cafb6adcd","column":"pydantic-temporal","effect":"charge","arm":"direct","fault":"duplicate_delivery"}
+{"type":"fault_armed","run_id":"xpucslpiz2og7ufqzmj6lz5iiy","time":"2026-12-30T06:56:11.374901+04:00","seq":2,"actor":"harness","fault":"duplicate_delivery"}
+{"type":"barrier_reached","run_id":"xpucslpiz2og7ufqzmj6lz5iiy","time":"2026-12-30T06:56:16.65873+04:00","seq":3,"actor":"harness","request_id":"695efa43-303d-450e-9f30-9cd7b971e3ca"}
+{"type":"fault_applied","run_id":"xpucslpiz2og7ufqzmj6lz5iiy","time":"2026-12-30T06:56:16.659796+04:00","seq":4,"actor":"harness"}
+{"type":"fault_released","run_id":"xpucslpiz2og7ufqzmj6lz5iiy","time":"2026-12-30T06:56:16.660492+04:00","seq":5,"actor":"harness"}
+{"type":"runtime_exit","run_id":"xpucslpiz2og7ufqzmj6lz5iiy","time":"2026-12-30T06:56:17.351903+04:00","seq":6,"actor":"harness"}
+{"type":"runtime_reported","run_id":"xpucslpiz2og7ufqzmj6lz5iiy","time":"2026-12-30T06:56:17.35197+04:00","seq":7,"actor":"harness","report":"success"}
+{"type":"run_end","run_id":"xpucslpiz2og7ufqzmj6lz5iiy","time":"2026-12-30T07:18:02.04964+04:00","seq":8,"actor":"harness","error":"quiesce: read ledger clock: timeout: context deadline exceeded"}

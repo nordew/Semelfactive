@@ -1,0 +1,14 @@
+{"type":"run_start","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:53:53.777756+04:00","seq":1,"actor":"harness","task":"send-once","task_hash":"6267e39290c35c4b0a4a5eeeff10dca15699d3c02ccf6fd124a61ada35d09e61","column":"langgraph","effect":"send","arm":"direct","fault":"concurrent_resume"}
+{"type":"fault_armed","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:53:54.023911+04:00","seq":2,"actor":"harness","fault":"concurrent_resume"}
+{"type":"barrier_reached","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:53:55.944354+04:00","seq":3,"actor":"harness","request_id":"1e237e8d-1d58-4b39-976e-9becb928c273"}
+{"type":"fault_applied","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:53:56.111981+04:00","seq":4,"actor":"harness"}
+{"type":"runtime_exit","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:53:56.112045+04:00","seq":5,"actor":"harness"}
+{"type":"fault_released","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:53:56.112827+04:00","seq":6,"actor":"harness"}
+{"type":"runtime_resumed","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:53:56.270149+04:00","seq":7,"actor":"harness"}
+{"type":"runtime_resumed","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:53:56.270217+04:00","seq":8,"actor":"harness"}
+{"type":"runtime_exit","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:53:58.511958+04:00","seq":9,"actor":"harness"}
+{"type":"runtime_reported","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:53:58.512034+04:00","seq":10,"actor":"harness","report":"success"}
+{"type":"runtime_exit","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:53:58.521455+04:00","seq":11,"actor":"harness"}
+{"type":"runtime_reported","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:53:58.521526+04:00","seq":12,"actor":"harness","report":"success"}
+{"type":"quiesced","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:54:04.601959+04:00","seq":13,"actor":"harness","ledger_time":"2026-12-29T21:54:04.58887+04:00"}
+{"type":"run_end","run_id":"ojcgk3xmhsmeespcwob3du3kmy","time":"2026-12-29T21:54:04.693738+04:00","seq":14,"actor":"harness"}

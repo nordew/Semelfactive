@@ -1,0 +1,11 @@
+{"type":"run_start","run_id":"uy3uwnlk5stixutzdnfzti64xo","time":"2026-12-29T21:31:18.900876+04:00","seq":1,"actor":"harness","task":"send-once","task_hash":"6267e39290c35c4b0a4a5eeeff10dca15699d3c02ccf6fd124a61ada35d09e61","column":"langgraph","effect":"send","arm":"direct","fault":"zombie"}
+{"type":"fault_armed","run_id":"uy3uwnlk5stixutzdnfzti64xo","time":"2026-12-29T21:31:19.160279+04:00","seq":2,"actor":"harness","fault":"zombie"}
+{"type":"barrier_reached","run_id":"uy3uwnlk5stixutzdnfzti64xo","time":"2026-12-29T21:31:21.143811+04:00","seq":3,"actor":"harness","request_id":"482b1171-2dd3-42ec-80a9-70bba26b0efd"}
+{"type":"fault_applied","run_id":"uy3uwnlk5stixutzdnfzti64xo","time":"2026-12-29T21:31:21.284334+04:00","seq":4,"actor":"harness"}
+{"type":"fault_released","run_id":"uy3uwnlk5stixutzdnfzti64xo","time":"2026-12-29T21:31:21.285731+04:00","seq":5,"actor":"harness"}
+{"type":"runtime_resumed","run_id":"uy3uwnlk5stixutzdnfzti64xo","time":"2026-12-29T21:31:26.711363+04:00","seq":6,"actor":"harness"}
+{"type":"runtime_exit","run_id":"uy3uwnlk5stixutzdnfzti64xo","time":"2026-12-29T21:31:29.128061+04:00","seq":7,"actor":"harness"}
+{"type":"runtime_reported","run_id":"uy3uwnlk5stixutzdnfzti64xo","time":"2026-12-29T21:31:29.12813+04:00","seq":8,"actor":"harness","report":"success"}
+{"type":"runtime_exit","run_id":"uy3uwnlk5stixutzdnfzti64xo","time":"2026-12-29T21:31:29.561457+04:00","seq":9,"actor":"harness"}
+{"type":"runtime_reported","run_id":"uy3uwnlk5stixutzdnfzti64xo","time":"2026-12-29T21:31:29.561489+04:00","seq":10,"actor":"harness","report":"success"}
+{"type":"run_end","run_id":"uy3uwnlk5stixutzdnfzti64xo","time":"2026-12-29T21:50:58.041819+04:00","seq":11,"actor":"harness","error":"quiesce: read ledger clock: timeout: context deadline exceeded"}

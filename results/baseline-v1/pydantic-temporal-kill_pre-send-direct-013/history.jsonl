@@ -1,0 +1,3 @@
+{"type":"run_start","run_id":"vol7lyclle7zpsedderjs65w4g","time":"2026-12-30T04:10:33.368656+04:00","seq":1,"actor":"harness","task":"send-once","task_hash":"6267e39290c35c4b0a4a5eeeff10dca15699d3c02ccf6fd124a61ada35d09e61","column":"pydantic-temporal","effect":"send","arm":"direct","fault":"kill_pre"}
+{"type":"fault_armed","run_id":"vol7lyclle7zpsedderjs65w4g","time":"2026-12-30T04:10:33.790192+04:00","seq":2,"actor":"harness","fault":"kill_pre"}
+{"type":"run_end","run_id":"vol7lyclle7zpsedderjs65w4g","time":"2026-12-30T04:31:03.412284+04:00","seq":3,"actor":"harness","error":"Get \"http://127.0.0.1:43049/control/barrier?run_id=vol7lyclle7zpsedderjs65w4g\u0026wait_ms=30000\": context deadline exceeded"}

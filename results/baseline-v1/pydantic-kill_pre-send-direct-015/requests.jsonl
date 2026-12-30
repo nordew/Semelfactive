@@ -1,0 +1,2 @@
+{"request_id":"a3d02b25-207d-49f6-9013-f29512d92256","run_id":"vena4il4moscan6kzrdj3bs4nv","received_at":"2026-12-30T03:15:24.062758+04:00","fault":"kill_pre","barrier_at":"2026-12-30T03:15:24.06411+04:00","released_at":"2026-12-30T03:15:24.153161+04:00","outcome":"dropped"}
+{"request_id":"ff24d55d-6fd3-4567-8d2c-925af3962541","run_id":"vena4il4moscan6kzrdj3bs4nv","received_at":"2026-12-30T03:15:26.32771+04:00","fault":"none","outcome":"committed"}

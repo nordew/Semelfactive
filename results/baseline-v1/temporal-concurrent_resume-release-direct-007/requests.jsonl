@@ -1,0 +1,2 @@
+{"request_id":"c4708e29-c970-4d29-934b-838ffadaa579","run_id":"foaciqkviniadr77hdzdztdqvj","received_at":"2026-12-30T01:27:24.510137+04:00","fault":"kill_pre","barrier_at":"2026-12-30T01:27:24.513648+04:00","released_at":"2026-12-30T01:27:24.700478+04:00","outcome":"dropped"}
+{"request_id":"38ae419c-f3a2-49e9-a770-d5e2cf38c3bf","run_id":"foaciqkviniadr77hdzdztdqvj","received_at":"2026-12-30T01:27:33.531651+04:00","fault":"none","outcome":"committed"}

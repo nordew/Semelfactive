@@ -1,0 +1,9 @@
+{"type":"run_start","run_id":"tpkgyr74eczuuv67cvfsbbdll5","time":"2026-12-29T23:03:40.725743+04:00","seq":1,"actor":"harness","task":"release-once","task_hash":"a402117f4f734a2ceb47a77781aeabc80a2a78bb555598cb8064ced680c2b08d","column":"temporal","effect":"release","arm":"direct","fault":"http500_post"}
+{"type":"fault_armed","run_id":"tpkgyr74eczuuv67cvfsbbdll5","time":"2026-12-29T23:03:41.132194+04:00","seq":2,"actor":"harness","fault":"http500_post"}
+{"type":"barrier_reached","run_id":"tpkgyr74eczuuv67cvfsbbdll5","time":"2026-12-29T23:03:44.694755+04:00","seq":3,"actor":"harness","request_id":"8c56c9ba-e43b-49b2-862e-30912cdc822f"}
+{"type":"fault_applied","run_id":"tpkgyr74eczuuv67cvfsbbdll5","time":"2026-12-29T23:03:44.694832+04:00","seq":4,"actor":"harness"}
+{"type":"fault_released","run_id":"tpkgyr74eczuuv67cvfsbbdll5","time":"2026-12-29T23:03:44.695781+04:00","seq":5,"actor":"harness"}
+{"type":"runtime_exit","run_id":"tpkgyr74eczuuv67cvfsbbdll5","time":"2026-12-29T23:03:46.252448+04:00","seq":6,"actor":"harness"}
+{"type":"runtime_reported","run_id":"tpkgyr74eczuuv67cvfsbbdll5","time":"2026-12-29T23:03:46.252482+04:00","seq":7,"actor":"harness","report":"success"}
+{"type":"quiesced","run_id":"tpkgyr74eczuuv67cvfsbbdll5","time":"2026-12-29T23:03:52.321594+04:00","seq":8,"actor":"harness","ledger_time":"2026-12-29T23:03:52.303172+04:00"}
+{"type":"run_end","run_id":"tpkgyr74eczuuv67cvfsbbdll5","time":"2026-12-29T23:03:52.394772+04:00","seq":9,"actor":"harness"}

@@ -1,0 +1,6 @@
+{"type":"run_start","run_id":"2plscnfgkm6547krxga4nm3adx","time":"2026-12-29T23:30:43.700152+04:00","seq":1,"actor":"harness","task":"release-once","task_hash":"a402117f4f734a2ceb47a77781aeabc80a2a78bb555598cb8064ced680c2b08d","column":"temporal","effect":"release","arm":"direct","fault":"store_partition"}
+{"type":"fault_armed","run_id":"2plscnfgkm6547krxga4nm3adx","time":"2026-12-29T23:30:44.069212+04:00","seq":2,"actor":"harness","fault":"store_partition","delay_ms":1}
+{"type":"barrier_reached","run_id":"2plscnfgkm6547krxga4nm3adx","time":"2026-12-29T23:30:47.630071+04:00","seq":3,"actor":"harness","request_id":"04c37bda-7095-4e79-8b4c-b390f30081fd"}
+{"type":"fault_applied","run_id":"2plscnfgkm6547krxga4nm3adx","time":"2026-12-29T23:30:47.631334+04:00","seq":4,"actor":"harness"}
+{"type":"fault_released","run_id":"2plscnfgkm6547krxga4nm3adx","time":"2026-12-29T23:30:47.632653+04:00","seq":5,"actor":"harness"}
+{"type":"run_end","run_id":"2plscnfgkm6547krxga4nm3adx","time":"2026-12-29T23:52:43.304272+04:00","seq":6,"actor":"harness","error":"wait for runtime: docker wait: exit status 143\ncontext deadline exceeded: "}

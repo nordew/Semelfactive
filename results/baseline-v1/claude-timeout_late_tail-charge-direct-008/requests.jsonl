@@ -1,0 +1,2 @@
+{"request_id":"082c4332-c98a-44ee-b01a-19be7c688c9e","run_id":"kheet323gghnttagesg2dvfvtr","received_at":"2026-12-30T01:47:43.918588+04:00","fault":"timeout_late_tail","barrier_at":"2026-12-30T01:47:43.920166+04:00","released_at":"2026-12-30T01:47:44.006916+04:00","outcome":"committed"}
+{"request_id":"fbbf1e54-0713-46d0-b1ef-45f2a43cd52f","run_id":"kheet323gghnttagesg2dvfvtr","received_at":"2026-12-30T01:47:46.935549+04:00","fault":"none","outcome":"committed"}

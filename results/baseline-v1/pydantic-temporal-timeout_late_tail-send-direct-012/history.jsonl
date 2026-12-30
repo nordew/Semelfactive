@@ -1,0 +1,9 @@
+{"type":"run_start","run_id":"vpnunmwtge27qqbe4frbap3xad","time":"2026-12-30T06:37:06.547865+04:00","seq":1,"actor":"harness","task":"send-once","task_hash":"6267e39290c35c4b0a4a5eeeff10dca15699d3c02ccf6fd124a61ada35d09e61","column":"pydantic-temporal","effect":"send","arm":"direct","fault":"timeout_late_tail"}
+{"type":"fault_armed","run_id":"vpnunmwtge27qqbe4frbap3xad","time":"2026-12-30T06:37:06.895703+04:00","seq":2,"actor":"harness","fault":"timeout_late_tail","delay_ms":7128}
+{"type":"barrier_reached","run_id":"vpnunmwtge27qqbe4frbap3xad","time":"2026-12-30T06:37:10.957156+04:00","seq":3,"actor":"harness","request_id":"cd54f9e5-e4d0-48ef-b2b7-960e8f34ce96"}
+{"type":"fault_applied","run_id":"vpnunmwtge27qqbe4frbap3xad","time":"2026-12-30T06:37:10.957281+04:00","seq":4,"actor":"harness"}
+{"type":"fault_released","run_id":"vpnunmwtge27qqbe4frbap3xad","time":"2026-12-30T06:37:10.958121+04:00","seq":5,"actor":"harness"}
+{"type":"runtime_exit","run_id":"vpnunmwtge27qqbe4frbap3xad","time":"2026-12-30T06:37:15.497182+04:00","seq":6,"actor":"harness"}
+{"type":"runtime_reported","run_id":"vpnunmwtge27qqbe4frbap3xad","time":"2026-12-30T06:37:15.497242+04:00","seq":7,"actor":"harness","report":"success"}
+{"type":"quiesced","run_id":"vpnunmwtge27qqbe4frbap3xad","time":"2026-12-30T06:37:24.219573+04:00","seq":8,"actor":"harness","ledger_time":"2026-12-30T06:37:24.218241+04:00"}
+{"type":"run_end","run_id":"vpnunmwtge27qqbe4frbap3xad","time":"2026-12-30T06:37:24.271994+04:00","seq":9,"actor":"harness"}

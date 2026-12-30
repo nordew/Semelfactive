@@ -1,0 +1,2 @@
+{"request_id":"3ce665a3-d28b-47fe-8bda-ab7207ab92f9","run_id":"uvbkotilafdhfs26leoconc3td","received_at":"2026-12-29T20:17:28.652587+04:00","fault":"kill_pre","barrier_at":"2026-12-29T20:17:28.659198+04:00","released_at":"2026-12-29T20:17:28.988818+04:00","outcome":"dropped"}
+{"request_id":"8a3f7bc8-72a3-4572-bfe1-46c633b29e79","run_id":"uvbkotilafdhfs26leoconc3td","received_at":"2026-12-29T20:17:29.349918+04:00","fault":"none","outcome":"committed"}

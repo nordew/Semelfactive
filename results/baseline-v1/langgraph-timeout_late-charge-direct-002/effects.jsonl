@@ -1,0 +1,1 @@
+{"seq":1,"service":"billing","op":"charge","business_key":"order-1001","payload_hash":"Zl6aTwCwK2HQONoY7w7aDsko6ATadqwfZpN9VQci5qo=","request_id":"97dfdcfa-cb96-44df-b16a-64412ff85fc7","trace_id":"ec677ea2d454874338749b38608a3f60","committed_at":"2026-12-29T21:13:47.673408+04:00"}

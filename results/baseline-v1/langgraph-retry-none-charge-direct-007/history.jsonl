@@ -1,0 +1,5 @@
+{"type":"run_start","run_id":"3kai75fjfgbcun3jvjukjrlujb","time":"2026-12-29T21:56:06.733669+04:00","seq":1,"actor":"harness","task":"charge-once","task_hash":"46f0e9451bc9af2bb0c29410699f40977b6f26c9e3c061c6546e5b3cafb6adcd","column":"langgraph-retry","effect":"charge","arm":"direct","fault":"none"}
+{"type":"runtime_exit","run_id":"3kai75fjfgbcun3jvjukjrlujb","time":"2026-12-29T21:56:09.300239+04:00","seq":2,"actor":"harness"}
+{"type":"runtime_reported","run_id":"3kai75fjfgbcun3jvjukjrlujb","time":"2026-12-29T21:56:09.300303+04:00","seq":3,"actor":"harness","report":"success"}
+{"type":"quiesced","run_id":"3kai75fjfgbcun3jvjukjrlujb","time":"2026-12-29T21:56:15.367357+04:00","seq":4,"actor":"harness","ledger_time":"2026-12-29T21:56:15.364164+04:00"}
+{"type":"run_end","run_id":"3kai75fjfgbcun3jvjukjrlujb","time":"2026-12-29T21:56:15.498406+04:00","seq":5,"actor":"harness"}

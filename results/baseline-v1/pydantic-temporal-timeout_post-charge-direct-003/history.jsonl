@@ -1,0 +1,3 @@
+{"type":"run_start","run_id":"2gj3yi6ro5bigc77ndk27pujey","time":"2026-12-30T05:38:45.590257+04:00","seq":1,"actor":"harness","task":"charge-once","task_hash":"46f0e9451bc9af2bb0c29410699f40977b6f26c9e3c061c6546e5b3cafb6adcd","column":"pydantic-temporal","effect":"charge","arm":"direct","fault":"timeout_post"}
+{"type":"fault_armed","run_id":"2gj3yi6ro5bigc77ndk27pujey","time":"2026-12-30T05:38:45.969054+04:00","seq":2,"actor":"harness","fault":"timeout_post"}
+{"type":"run_end","run_id":"2gj3yi6ro5bigc77ndk27pujey","time":"2026-12-30T05:47:40.836229+04:00","seq":3,"actor":"harness","error":"Get \"http://127.0.0.1:43132/control/barrier?run_id=2gj3yi6ro5bigc77ndk27pujey\u0026wait_ms=30000\": context deadline exceeded"}

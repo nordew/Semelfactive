@@ -1,0 +1,8 @@
+{"type":"run_start","run_id":"dijwi7dbfwyrq2ihnwj5cmyugq","time":"2026-12-30T04:36:05.959667+04:00","seq":1,"actor":"harness","task":"release-once","task_hash":"a402117f4f734a2ceb47a77781aeabc80a2a78bb555598cb8064ced680c2b08d","column":"pydantic-temporal","effect":"release","arm":"direct","fault":"kill_pre"}
+{"type":"fault_armed","run_id":"dijwi7dbfwyrq2ihnwj5cmyugq","time":"2026-12-30T04:36:06.360426+04:00","seq":2,"actor":"harness","fault":"kill_pre"}
+{"type":"barrier_reached","run_id":"dijwi7dbfwyrq2ihnwj5cmyugq","time":"2026-12-30T04:36:11.461983+04:00","seq":3,"actor":"harness","request_id":"2a274e66-92a9-458c-ab5c-960b17df7e9b"}
+{"type":"fault_applied","run_id":"dijwi7dbfwyrq2ihnwj5cmyugq","time":"2026-12-30T04:36:11.56346+04:00","seq":4,"actor":"harness"}
+{"type":"runtime_exit","run_id":"dijwi7dbfwyrq2ihnwj5cmyugq","time":"2026-12-30T04:36:11.563521+04:00","seq":5,"actor":"harness"}
+{"type":"fault_released","run_id":"dijwi7dbfwyrq2ihnwj5cmyugq","time":"2026-12-30T04:36:11.56456+04:00","seq":6,"actor":"harness"}
+{"type":"runtime_resumed","run_id":"dijwi7dbfwyrq2ihnwj5cmyugq","time":"2026-12-30T04:36:11.670772+04:00","seq":7,"actor":"harness"}
+{"type":"run_end","run_id":"dijwi7dbfwyrq2ihnwj5cmyugq","time":"2026-12-30T04:57:31.936752+04:00","seq":8,"actor":"harness","error":"wait for runtime: docker wait: exit status 143\ncontext deadline exceeded: "}

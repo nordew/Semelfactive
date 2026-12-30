@@ -1,0 +1,3 @@
+{"request_id":"90e7b325-b16b-4d0c-a34d-d86cad9b1c9a","run_id":"xgitrg4tk763qpi5wtrhtirh74","received_at":"2026-12-29T21:55:20.056599+04:00","fault":"kill_pre","barrier_at":"2026-12-29T21:55:20.059997+04:00","released_at":"2026-12-29T21:55:20.202894+04:00","outcome":"dropped"}
+{"request_id":"22e9f166-330d-4637-abd4-e97791441670","run_id":"xgitrg4tk763qpi5wtrhtirh74","received_at":"2026-12-29T21:55:22.094452+04:00","fault":"none","outcome":"committed"}
+{"request_id":"e7472d84-4787-46b0-a0d5-a27c2459c57c","run_id":"xgitrg4tk763qpi5wtrhtirh74","received_at":"2026-12-29T21:55:22.094918+04:00","fault":"none","outcome":"committed"}

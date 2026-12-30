@@ -1,0 +1,2 @@
+{"seq":1,"service":"deploy","op":"release","business_key":"rel-3001","payload_hash":"mzcN7mHqCM5rHMIEuqzjanOKy9BGLWsQatCrr0HaYk4=","request_id":"c5515bc5-ca37-42c6-bcdd-78ff828fba3a","trace_id":"50321a2450dba7978355bfea9961af62","committed_at":"2026-12-30T09:38:43.098716+04:00"}
+{"seq":2,"service":"deploy","op":"release","business_key":"rel-3001","payload_hash":"mzcN7mHqCM5rHMIEuqzjanOKy9BGLWsQatCrr0HaYk4=","request_id":"47f0b26b-f4b9-4d61-a2a0-4c89f730b389","trace_id":"50321a2450dba7978355bfea9961af62","committed_at":"2026-12-30T09:40:53.178008+04:00"}

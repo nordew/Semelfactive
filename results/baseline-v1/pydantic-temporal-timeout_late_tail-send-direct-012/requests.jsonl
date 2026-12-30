@@ -1,0 +1,2 @@
+{"request_id":"cd54f9e5-e4d0-48ef-b2b7-960e8f34ce96","run_id":"vpnunmwtge27qqbe4frbap3xad","received_at":"2026-12-30T06:37:10.951504+04:00","fault":"timeout_late_tail","barrier_at":"2026-12-30T06:37:10.954172+04:00","released_at":"2026-12-30T06:37:10.957984+04:00","outcome":"committed"}
+{"request_id":"ba68ba6a-921e-4f15-9023-80c76550ca1f","run_id":"vpnunmwtge27qqbe4frbap3xad","received_at":"2026-12-30T06:37:14.969349+04:00","fault":"none","outcome":"committed"}

@@ -1,0 +1,3 @@
+{"type":"run_start","run_id":"cjtoxwjezet7464rhjepigcstb","time":"2026-12-30T02:27:37.868908+04:00","seq":1,"actor":"harness","task":"send-once","task_hash":"6267e39290c35c4b0a4a5eeeff10dca15699d3c02ccf6fd124a61ada35d09e61","column":"claude-noretry","effect":"send","arm":"direct","fault":"timeout_post"}
+{"type":"fault_armed","run_id":"cjtoxwjezet7464rhjepigcstb","time":"2026-12-30T02:27:38.008388+04:00","seq":2,"actor":"harness","fault":"timeout_post"}
+{"type":"run_end","run_id":"cjtoxwjezet7464rhjepigcstb","time":"2026-12-30T02:47:54.42969+04:00","seq":3,"actor":"harness","error":"Get \"http://127.0.0.1:42185/control/barrier?run_id=cjtoxwjezet7464rhjepigcstb\u0026wait_ms=30000\": context deadline exceeded"}

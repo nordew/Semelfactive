@@ -1,0 +1,2 @@
+{"request_id":"b9fe8918-ec26-474f-853b-4cdb76d48dd2","run_id":"cnj3vpzjz34un7tumd4veutarc","received_at":"2026-12-30T03:15:12.730441+04:00","fault":"kill_pre","barrier_at":"2026-12-30T03:15:12.731568+04:00","released_at":"2026-12-30T03:15:12.814546+04:00","outcome":"dropped"}
+{"request_id":"1a0ab112-5ac1-4ba2-909a-3d5e70f62427","run_id":"cnj3vpzjz34un7tumd4veutarc","received_at":"2026-12-30T03:15:15.046928+04:00","fault":"none","outcome":"committed"}

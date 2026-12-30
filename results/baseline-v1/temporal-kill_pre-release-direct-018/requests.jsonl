@@ -1,0 +1,2 @@
+{"request_id":"e87879a3-850d-4569-b1df-ea498d8d1fe6","run_id":"vscvapek5qs3xs62rwejtg63c7","received_at":"2026-12-29T22:48:57.407676+04:00","fault":"kill_pre","barrier_at":"2026-12-29T22:48:57.410749+04:00","released_at":"2026-12-29T22:48:57.518928+04:00","outcome":"dropped"}
+{"request_id":"32c564b7-af0f-47c1-a5df-ecb7eb60c960","run_id":"vscvapek5qs3xs62rwejtg63c7","received_at":"2026-12-29T22:49:06.462311+04:00","fault":"none","outcome":"committed"}

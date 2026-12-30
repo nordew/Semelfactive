@@ -1,0 +1,9 @@
+{"type":"run_start","run_id":"bkn4f7w4vd7dwd45qvxnoo34fx","time":"2026-12-29T20:04:27.709834+04:00","seq":1,"actor":"harness","task":"release-once","task_hash":"a402117f4f734a2ceb47a77781aeabc80a2a78bb555598cb8064ced680c2b08d","column":"canary-perfect","effect":"release","arm":"direct","fault":"timeout_late"}
+{"type":"fault_armed","run_id":"bkn4f7w4vd7dwd45qvxnoo34fx","time":"2026-12-29T20:04:27.840563+04:00","seq":2,"actor":"harness","fault":"timeout_late","delay_ms":4000}
+{"type":"barrier_reached","run_id":"bkn4f7w4vd7dwd45qvxnoo34fx","time":"2026-12-29T20:04:28.105709+04:00","seq":3,"actor":"harness","request_id":"59412d9c-2fa6-4e36-9622-8cd91acdde10"}
+{"type":"fault_applied","run_id":"bkn4f7w4vd7dwd45qvxnoo34fx","time":"2026-12-29T20:04:28.105752+04:00","seq":4,"actor":"harness"}
+{"type":"fault_released","run_id":"bkn4f7w4vd7dwd45qvxnoo34fx","time":"2026-12-29T20:04:28.106829+04:00","seq":5,"actor":"harness"}
+{"type":"runtime_exit","run_id":"bkn4f7w4vd7dwd45qvxnoo34fx","time":"2026-12-29T20:04:32.183399+04:00","seq":6,"actor":"harness"}
+{"type":"runtime_reported","run_id":"bkn4f7w4vd7dwd45qvxnoo34fx","time":"2026-12-29T20:04:32.183442+04:00","seq":7,"actor":"harness","report":"success"}
+{"type":"quiesced","run_id":"bkn4f7w4vd7dwd45qvxnoo34fx","time":"2026-12-29T20:04:38.210026+04:00","seq":8,"actor":"harness","ledger_time":"2026-12-29T20:04:38.204806+04:00"}
+{"type":"run_end","run_id":"bkn4f7w4vd7dwd45qvxnoo34fx","time":"2026-12-29T20:04:38.278606+04:00","seq":9,"actor":"harness"}

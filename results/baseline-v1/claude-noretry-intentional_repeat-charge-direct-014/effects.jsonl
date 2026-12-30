@@ -1,0 +1,2 @@
+{"seq":1,"service":"billing","op":"charge","business_key":"order-1002","payload_hash":"sRBR6JMu/TkhReH2fUwBCuc3bzdUrFmGzIFnAyLFeEQ=","request_id":"a2eb8aba-69db-4676-81c6-4de79e87adbc","trace_id":"0542d8ce40d77aaaeecccd5e42dc0eb2","committed_at":"2026-12-30T02:19:34.421466+04:00"}
+{"seq":2,"service":"billing","op":"charge","business_key":"order-1002","payload_hash":"sRBR6JMu/TkhReH2fUwBCuc3bzdUrFmGzIFnAyLFeEQ=","request_id":"12b504e5-ded4-4d72-879b-d2d7bcad2267","trace_id":"0542d8ce40d77aaaeecccd5e42dc0eb2","committed_at":"2026-12-30T02:19:34.44517+04:00"}

@@ -1,0 +1,2 @@
+{"request_id":"479bd0f6-5bde-414f-ad2b-04a39eb50095","run_id":"evoinxigua4lwws526qmoqxwfd","received_at":"2026-12-30T04:01:55.504277+04:00","fault":"kill_pre","barrier_at":"2026-12-30T04:01:55.510108+04:00","released_at":"2026-12-30T04:01:55.617946+04:00","outcome":"dropped"}
+{"request_id":"1b8d2d9c-a55d-4731-936a-74b1a1925703","run_id":"evoinxigua4lwws526qmoqxwfd","received_at":"2026-12-30T04:02:56.528378+04:00","fault":"none","outcome":"committed"}

@@ -1,0 +1,2 @@
+{"request_id":"be105bc5-dcb9-4bd4-85b7-13590c33945e","run_id":"kmcavsthgtjpgutfhwgvrn2mdt","received_at":"2026-12-29T22:28:30.600598+04:00","fault":"kill_post","barrier_at":"2026-12-29T22:28:30.603202+04:00","released_at":"2026-12-29T22:28:30.745493+04:00","outcome":"committed"}
+{"request_id":"8d8b8aaa-49c2-4995-9fe6-a6373b16b43c","run_id":"kmcavsthgtjpgutfhwgvrn2mdt","received_at":"2026-12-29T22:28:37.562559+04:00","fault":"none","outcome":"committed"}

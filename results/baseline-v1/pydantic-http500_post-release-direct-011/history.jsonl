@@ -1,0 +1,9 @@
+{"type":"run_start","run_id":"bd25viekozsdogwsht45hpsku5","time":"2026-12-30T03:25:44.993747+04:00","seq":1,"actor":"harness","task":"release-once","task_hash":"a402117f4f734a2ceb47a77781aeabc80a2a78bb555598cb8064ced680c2b08d","column":"pydantic","effect":"release","arm":"direct","fault":"http500_post"}
+{"type":"fault_armed","run_id":"bd25viekozsdogwsht45hpsku5","time":"2026-12-30T03:25:45.146739+04:00","seq":2,"actor":"harness","fault":"http500_post"}
+{"type":"barrier_reached","run_id":"bd25viekozsdogwsht45hpsku5","time":"2026-12-30T03:25:47.677732+04:00","seq":3,"actor":"harness","request_id":"462e36e2-0bf3-4433-b248-f8480582d334"}
+{"type":"fault_applied","run_id":"bd25viekozsdogwsht45hpsku5","time":"2026-12-30T03:25:47.677952+04:00","seq":4,"actor":"harness"}
+{"type":"fault_released","run_id":"bd25viekozsdogwsht45hpsku5","time":"2026-12-30T03:25:47.679119+04:00","seq":5,"actor":"harness"}
+{"type":"runtime_exit","run_id":"bd25viekozsdogwsht45hpsku5","time":"2026-12-30T03:25:48.142745+04:00","seq":6,"actor":"harness"}
+{"type":"runtime_reported","run_id":"bd25viekozsdogwsht45hpsku5","time":"2026-12-30T03:25:48.142833+04:00","seq":7,"actor":"harness","report":"failure"}
+{"type":"quiesced","run_id":"bd25viekozsdogwsht45hpsku5","time":"2026-12-30T03:25:54.19538+04:00","seq":8,"actor":"harness","ledger_time":"2026-12-30T03:25:54.180807+04:00"}
+{"type":"run_end","run_id":"bd25viekozsdogwsht45hpsku5","time":"2026-12-30T03:25:54.273861+04:00","seq":9,"actor":"harness"}

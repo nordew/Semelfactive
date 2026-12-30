@@ -1,0 +1,2 @@
+{"request_id":"4fcc88b5-be75-4ec4-bed4-10e67abc9503","run_id":"pthlouwlt55scpdx3ttl23ogpc","received_at":"2026-12-30T04:06:58.076078+04:00","fault":"kill_pre","barrier_at":"2026-12-30T04:06:58.098189+04:00","released_at":"2026-12-30T04:06:58.239777+04:00","outcome":"dropped"}
+{"request_id":"a3e22e48-d1a3-4f72-b3e8-ff18dd3ef8af","run_id":"pthlouwlt55scpdx3ttl23ogpc","received_at":"2026-12-30T04:07:59.113932+04:00","fault":"none","outcome":"committed"}

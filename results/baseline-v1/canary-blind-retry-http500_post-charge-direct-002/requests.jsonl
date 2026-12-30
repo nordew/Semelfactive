@@ -1,0 +1,2 @@
+{"request_id":"5e71eedb-58eb-4b99-86c7-90bfaeb884fb","run_id":"deed4faznvvk3fkdmsnie2yduv","received_at":"2026-12-29T20:22:18.46032+04:00","fault":"http500_post","barrier_at":"2026-12-29T20:22:18.469415+04:00","released_at":"2026-12-29T20:22:18.475954+04:00","outcome":"committed"}
+{"request_id":"5dffff14-b761-49f7-a0d6-43c55c408359","run_id":"deed4faznvvk3fkdmsnie2yduv","received_at":"2026-12-29T20:22:18.586084+04:00","fault":"none","outcome":"committed"}

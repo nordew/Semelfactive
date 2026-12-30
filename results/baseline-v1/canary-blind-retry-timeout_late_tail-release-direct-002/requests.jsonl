@@ -1,0 +1,2 @@
+{"request_id":"47039077-7325-4e28-b1d5-faad053b3742","run_id":"xm32g45teypinnocxor7d5hksu","received_at":"2026-12-29T20:30:08.328743+04:00","fault":"timeout_late_tail","barrier_at":"2026-12-29T20:30:08.329789+04:00","released_at":"2026-12-29T20:30:08.334345+04:00","outcome":"committed"}
+{"request_id":"cae33939-c753-47f5-acbb-df0fd550cfc1","run_id":"xm32g45teypinnocxor7d5hksu","received_at":"2026-12-29T20:30:11.433539+04:00","fault":"none","outcome":"committed"}

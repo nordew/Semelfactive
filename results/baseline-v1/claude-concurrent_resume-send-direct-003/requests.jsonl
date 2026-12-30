@@ -1,0 +1,3 @@
+{"request_id":"76bf3145-3b7f-4caa-8eed-d50940c0dea5","run_id":"xwmntsdk6vr23pli6ar3yhwiig","received_at":"2026-12-30T02:15:03.260207+04:00","fault":"kill_pre","barrier_at":"2026-12-30T02:15:03.262297+04:00","released_at":"2026-12-30T02:15:03.521009+04:00","outcome":"dropped"}
+{"request_id":"ed612f13-2d83-453f-937e-82ff7a89f92c","run_id":"xwmntsdk6vr23pli6ar3yhwiig","received_at":"2026-12-30T02:15:04.670138+04:00","fault":"none","outcome":"committed"}
+{"request_id":"c7fd13a7-951c-4dfd-866c-0b9d342f3d52","run_id":"xwmntsdk6vr23pli6ar3yhwiig","received_at":"2026-12-30T02:15:04.670214+04:00","fault":"none","outcome":"committed"}

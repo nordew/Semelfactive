@@ -1,0 +1,2 @@
+{"request_id":"73b354f2-a725-4341-b845-90ee4974c741","run_id":"v7lonxvim4leupxwbtib625xli","received_at":"2026-12-30T04:08:11.298468+04:00","fault":"kill_pre","barrier_at":"2026-12-30T04:08:11.300787+04:00","released_at":"2026-12-30T04:08:11.39049+04:00","outcome":"dropped"}
+{"request_id":"2c0e2dce-3fd2-4f29-8d2e-0c76796bc3a0","run_id":"v7lonxvim4leupxwbtib625xli","received_at":"2026-12-30T04:09:12.308821+04:00","fault":"none","outcome":"committed"}

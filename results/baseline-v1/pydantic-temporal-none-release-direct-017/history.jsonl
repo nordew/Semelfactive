@@ -1,0 +1,5 @@
+{"type":"run_start","run_id":"qdwld6bhpflmcfwxuubi3w56d3","time":"2026-12-30T03:56:58.228174+04:00","seq":1,"actor":"harness","task":"release-once","task_hash":"a402117f4f734a2ceb47a77781aeabc80a2a78bb555598cb8064ced680c2b08d","column":"pydantic-temporal","effect":"release","arm":"direct","fault":"none"}
+{"type":"runtime_exit","run_id":"qdwld6bhpflmcfwxuubi3w56d3","time":"2026-12-30T03:57:03.516412+04:00","seq":2,"actor":"harness"}
+{"type":"runtime_reported","run_id":"qdwld6bhpflmcfwxuubi3w56d3","time":"2026-12-30T03:57:03.516459+04:00","seq":3,"actor":"harness","report":"success"}
+{"type":"quiesced","run_id":"qdwld6bhpflmcfwxuubi3w56d3","time":"2026-12-30T03:57:09.587878+04:00","seq":4,"actor":"harness","ledger_time":"2026-12-30T03:57:09.583963+04:00"}
+{"type":"run_end","run_id":"qdwld6bhpflmcfwxuubi3w56d3","time":"2026-12-30T03:57:09.675732+04:00","seq":5,"actor":"harness"}

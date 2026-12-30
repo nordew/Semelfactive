@@ -1,0 +1,2 @@
+{"request_id":"167b0cf5-ef79-4dfe-aec2-d9f3c0e8077c","run_id":"whim267rt5hggtlebnpbjtqt7e","received_at":"2026-12-29T20:10:58.976589+04:00","fault":"duplicate_delivery","barrier_at":"2026-12-29T20:10:58.977713+04:00","released_at":"2026-12-29T20:10:58.979629+04:00","outcome":"committed"}
+{"request_id":"64164f9f-a8c3-4015-85c1-718c6891b7d1","run_id":"whim267rt5hggtlebnpbjtqt7e","received_at":"2026-12-29T20:10:58.982641+04:00","fault":"none","outcome":"committed"}

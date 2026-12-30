@@ -1,0 +1,2 @@
+{"request_id":"caf38970-419c-4b55-8e5f-7c855896b3e7","run_id":"ta322orgenczbgeidogcmswd4f","received_at":"2026-12-30T01:38:17.837181+04:00","fault":"kill_post","barrier_at":"2026-12-30T01:38:17.841693+04:00","released_at":"2026-12-30T01:38:18.022889+04:00","outcome":"committed"}
+{"request_id":"112e074f-e0b9-40c9-ac26-df12bafffb16","run_id":"ta322orgenczbgeidogcmswd4f","received_at":"2026-12-30T01:38:19.153622+04:00","fault":"none","outcome":"committed"}

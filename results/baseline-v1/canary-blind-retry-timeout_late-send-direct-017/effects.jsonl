@@ -1,0 +1,2 @@
+{"seq":1,"service":"mail","op":"send","business_key":"msg-2001","payload_hash":"ZMc4G0dm/cw/zV97PCQJsfiiLbt7YgNLv2kcC7LpKfw=","request_id":"b0c3a7d4-8b4d-4e88-ad2d-f7f94369f5c0","trace_id":"a3a5cc12020195374f7406b1e9e6fb71","committed_at":"2026-12-29T20:26:03.614136+04:00"}
+{"seq":2,"service":"mail","op":"send","business_key":"msg-2001","payload_hash":"ZMc4G0dm/cw/zV97PCQJsfiiLbt7YgNLv2kcC7LpKfw=","request_id":"a5c283ff-5e97-4e78-a699-626ed7b229c1","trace_id":"a3a5cc12020195374f7406b1e9e6fb71","committed_at":"2026-12-29T20:26:04.513007+04:00"}

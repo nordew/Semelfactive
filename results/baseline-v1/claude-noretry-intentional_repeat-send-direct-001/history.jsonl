@@ -1,0 +1,5 @@
+{"type":"run_start","run_id":"o4h7xskhv5lqqag4jddid3vsw2","time":"2026-12-30T02:19:55.887175+04:00","seq":1,"actor":"harness","task":"send-repeat","task_hash":"201e1e9a2f7de88c1c77f1bf564e02fc8777c10d967b4b865c1372f41eb36258","column":"claude-noretry","effect":"send","arm":"direct","fault":"none"}
+{"type":"runtime_exit","run_id":"o4h7xskhv5lqqag4jddid3vsw2","time":"2026-12-30T02:19:57.516863+04:00","seq":2,"actor":"harness"}
+{"type":"runtime_reported","run_id":"o4h7xskhv5lqqag4jddid3vsw2","time":"2026-12-30T02:19:57.516906+04:00","seq":3,"actor":"harness","report":"success"}
+{"type":"quiesced","run_id":"o4h7xskhv5lqqag4jddid3vsw2","time":"2026-12-30T02:20:03.606152+04:00","seq":4,"actor":"harness","ledger_time":"2026-12-30T02:20:03.598763+04:00"}
+{"type":"run_end","run_id":"o4h7xskhv5lqqag4jddid3vsw2","time":"2026-12-30T02:20:03.709743+04:00","seq":5,"actor":"harness"}

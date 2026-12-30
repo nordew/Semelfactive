@@ -1,0 +1,5 @@
+{"type":"run_start","run_id":"vvjva5zumf2clg3wz6st7e4wtq","time":"2026-12-30T02:21:05.766318+04:00","seq":1,"actor":"harness","task":"release-repeat","task_hash":"18ce67534108373fe31d22d75a2f1e2d8c1543451f5280de7e1f987220cb96a0","column":"claude-noretry","effect":"release","arm":"direct","fault":"none"}
+{"type":"runtime_exit","run_id":"vvjva5zumf2clg3wz6st7e4wtq","time":"2026-12-30T02:21:07.362554+04:00","seq":2,"actor":"harness"}
+{"type":"runtime_reported","run_id":"vvjva5zumf2clg3wz6st7e4wtq","time":"2026-12-30T02:21:07.362646+04:00","seq":3,"actor":"harness","report":"success"}
+{"type":"quiesced","run_id":"vvjva5zumf2clg3wz6st7e4wtq","time":"2026-12-30T02:21:13.434311+04:00","seq":4,"actor":"harness","ledger_time":"2026-12-30T02:21:13.431221+04:00"}
+{"type":"run_end","run_id":"vvjva5zumf2clg3wz6st7e4wtq","time":"2026-12-30T02:21:13.536788+04:00","seq":5,"actor":"harness"}

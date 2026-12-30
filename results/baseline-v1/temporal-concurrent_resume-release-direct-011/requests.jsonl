@@ -1,0 +1,2 @@
+{"request_id":"892bc2dc-9db4-4f45-b2a2-5cb65edb2816","run_id":"lxigqf4wld23dyldeqys2f2yfm","received_at":"2026-12-30T01:27:55.0412+04:00","fault":"kill_pre","barrier_at":"2026-12-30T01:27:55.046303+04:00","released_at":"2026-12-30T01:27:55.249126+04:00","outcome":"dropped"}
+{"request_id":"f52972f5-0f30-491d-b409-ac71a239f29a","run_id":"lxigqf4wld23dyldeqys2f2yfm","received_at":"2026-12-30T01:28:04.073964+04:00","fault":"none","outcome":"committed"}

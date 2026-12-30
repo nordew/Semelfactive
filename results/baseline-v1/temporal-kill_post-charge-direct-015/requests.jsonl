@@ -1,0 +1,2 @@
+{"request_id":"3a6b7b33-c428-4562-baf4-5bb39e1d9fde","run_id":"osbs2llipuezomtrt37d2nfant","received_at":"2026-12-29T22:51:04.210993+04:00","fault":"kill_post","barrier_at":"2026-12-29T22:51:04.216105+04:00","released_at":"2026-12-29T22:51:04.322607+04:00","outcome":"committed"}
+{"request_id":"2627f2cb-4487-4d54-b7fa-ddd004fc7ad4","run_id":"osbs2llipuezomtrt37d2nfant","received_at":"2026-12-29T22:51:13.25617+04:00","fault":"none","outcome":"committed"}

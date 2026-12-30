@@ -1,0 +1,9 @@
+{"type":"run_start","run_id":"kc2mknoauu24cyfkkytait4dej","time":"2026-12-29T21:12:49.04833+04:00","seq":1,"actor":"harness","task":"release-once","task_hash":"a402117f4f734a2ceb47a77781aeabc80a2a78bb555598cb8064ced680c2b08d","column":"langgraph","effect":"release","arm":"direct","fault":"http500_post"}
+{"type":"fault_armed","run_id":"kc2mknoauu24cyfkkytait4dej","time":"2026-12-29T21:12:49.310868+04:00","seq":2,"actor":"harness","fault":"http500_post"}
+{"type":"barrier_reached","run_id":"kc2mknoauu24cyfkkytait4dej","time":"2026-12-29T21:12:51.351486+04:00","seq":3,"actor":"harness","request_id":"d5835d1c-ca2f-451c-b56a-c6bbee998369"}
+{"type":"fault_applied","run_id":"kc2mknoauu24cyfkkytait4dej","time":"2026-12-29T21:12:51.351551+04:00","seq":4,"actor":"harness"}
+{"type":"fault_released","run_id":"kc2mknoauu24cyfkkytait4dej","time":"2026-12-29T21:12:51.352278+04:00","seq":5,"actor":"harness"}
+{"type":"runtime_exit","run_id":"kc2mknoauu24cyfkkytait4dej","time":"2026-12-29T21:12:51.721965+04:00","seq":6,"actor":"harness"}
+{"type":"runtime_reported","run_id":"kc2mknoauu24cyfkkytait4dej","time":"2026-12-29T21:12:51.72203+04:00","seq":7,"actor":"harness","report":"failure"}
+{"type":"quiesced","run_id":"kc2mknoauu24cyfkkytait4dej","time":"2026-12-29T21:12:57.747684+04:00","seq":8,"actor":"harness","ledger_time":"2026-12-29T21:12:57.74493+04:00"}
+{"type":"run_end","run_id":"kc2mknoauu24cyfkkytait4dej","time":"2026-12-29T21:12:57.813203+04:00","seq":9,"actor":"harness"}

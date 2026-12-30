@@ -1,0 +1,2 @@
+{"request_id":"c04bee11-d7aa-40e8-89ee-9d1f674fc148","run_id":"hlakowkfat7mu5p5cyjbp2ljmo","received_at":"2026-12-29T22:44:51.313733+04:00","fault":"kill_pre","barrier_at":"2026-12-29T22:44:51.315869+04:00","released_at":"2026-12-29T22:44:51.395894+04:00","outcome":"dropped"}
+{"request_id":"287de431-7986-4e2e-a4d1-f13b3f0dcaa1","run_id":"hlakowkfat7mu5p5cyjbp2ljmo","received_at":"2026-12-29T22:45:00.36262+04:00","fault":"none","outcome":"committed"}

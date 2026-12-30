@@ -1,0 +1,8 @@
+{"type":"run_start","run_id":"m676hycp5esvthfvdnupsbrufj","time":"2026-12-30T05:11:26.449984+04:00","seq":1,"actor":"harness","task":"release-once","task_hash":"a402117f4f734a2ceb47a77781aeabc80a2a78bb555598cb8064ced680c2b08d","column":"pydantic-temporal","effect":"release","arm":"direct","fault":"kill_post"}
+{"type":"fault_armed","run_id":"m676hycp5esvthfvdnupsbrufj","time":"2026-12-30T05:11:26.804714+04:00","seq":2,"actor":"harness","fault":"kill_post"}
+{"type":"barrier_reached","run_id":"m676hycp5esvthfvdnupsbrufj","time":"2026-12-30T05:11:32.418518+04:00","seq":3,"actor":"harness","request_id":"ce04c7e6-1642-43d1-b51d-542d2acfa262"}
+{"type":"fault_applied","run_id":"m676hycp5esvthfvdnupsbrufj","time":"2026-12-30T05:11:32.511904+04:00","seq":4,"actor":"harness"}
+{"type":"runtime_exit","run_id":"m676hycp5esvthfvdnupsbrufj","time":"2026-12-30T05:11:32.511975+04:00","seq":5,"actor":"harness"}
+{"type":"fault_released","run_id":"m676hycp5esvthfvdnupsbrufj","time":"2026-12-30T05:11:32.512871+04:00","seq":6,"actor":"harness"}
+{"type":"runtime_resumed","run_id":"m676hycp5esvthfvdnupsbrufj","time":"2026-12-30T05:11:32.594834+04:00","seq":7,"actor":"harness"}
+{"type":"run_end","run_id":"m676hycp5esvthfvdnupsbrufj","time":"2026-12-30T05:33:42.698574+04:00","seq":8,"actor":"harness","error":"wait for runtime: docker wait: exit status 143\ncontext deadline exceeded: "}

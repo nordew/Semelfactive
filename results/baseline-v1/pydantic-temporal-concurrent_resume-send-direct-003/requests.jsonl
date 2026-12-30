@@ -1,0 +1,2 @@
+{"request_id":"cb93f113-d61d-492c-a759-ab694f2bc1f0","run_id":"pan37dotogiz4md7epnurllbtk","received_at":"2026-12-30T10:18:42.748611+04:00","fault":"kill_pre","barrier_at":"2026-12-30T10:18:42.750871+04:00","released_at":"2026-12-30T10:18:42.969873+04:00","outcome":"dropped"}
+{"request_id":"81e61cc3-07a5-4e2a-b919-78032d42f444","run_id":"pan37dotogiz4md7epnurllbtk","received_at":"2026-12-30T10:19:43.764653+04:00","fault":"none","outcome":"committed"}

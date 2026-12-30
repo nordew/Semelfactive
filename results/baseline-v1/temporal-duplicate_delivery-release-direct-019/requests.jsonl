@@ -1,0 +1,2 @@
+{"request_id":"635b04d7-ce05-496f-b2c5-16c549366b92","run_id":"reva43vz2ossdi4l7ng25o2mxb","received_at":"2026-12-29T23:16:09.267868+04:00","fault":"duplicate_delivery","barrier_at":"2026-12-29T23:16:09.269816+04:00","released_at":"2026-12-29T23:16:09.274138+04:00","outcome":"committed"}
+{"request_id":"8a551eb9-9362-46dd-96a1-4c7b33310466","run_id":"reva43vz2ossdi4l7ng25o2mxb","received_at":"2026-12-29T23:16:09.281327+04:00","fault":"none","outcome":"committed"}

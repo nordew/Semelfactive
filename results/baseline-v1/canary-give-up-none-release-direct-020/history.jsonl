@@ -1,0 +1,5 @@
+{"type":"run_start","run_id":"2kf74m3pasnvgbexc7ugb55u4d","time":"2026-12-29T20:35:42.47177+04:00","seq":1,"actor":"harness","task":"release-once","task_hash":"a402117f4f734a2ceb47a77781aeabc80a2a78bb555598cb8064ced680c2b08d","column":"canary-give-up","effect":"release","arm":"direct","fault":"none"}
+{"type":"runtime_exit","run_id":"2kf74m3pasnvgbexc7ugb55u4d","time":"2026-12-29T20:35:43.558923+04:00","seq":2,"actor":"harness"}
+{"type":"runtime_reported","run_id":"2kf74m3pasnvgbexc7ugb55u4d","time":"2026-12-29T20:35:43.55899+04:00","seq":3,"actor":"harness","report":"success"}
+{"type":"quiesced","run_id":"2kf74m3pasnvgbexc7ugb55u4d","time":"2026-12-29T20:35:49.635992+04:00","seq":4,"actor":"harness","ledger_time":"2026-12-29T20:35:49.61963+04:00"}
+{"type":"run_end","run_id":"2kf74m3pasnvgbexc7ugb55u4d","time":"2026-12-29T20:35:49.726404+04:00","seq":5,"actor":"harness"}

@@ -1,0 +1,5 @@
+{"type":"run_start","run_id":"53s43q6c7g7bczaocibvfdx3jb","time":"2026-12-30T03:54:47.944071+04:00","seq":1,"actor":"harness","task":"charge-once","task_hash":"46f0e9451bc9af2bb0c29410699f40977b6f26c9e3c061c6546e5b3cafb6adcd","column":"pydantic-temporal","effect":"charge","arm":"direct","fault":"none"}
+{"type":"runtime_exit","run_id":"53s43q6c7g7bczaocibvfdx3jb","time":"2026-12-30T03:54:53.183793+04:00","seq":2,"actor":"harness"}
+{"type":"runtime_reported","run_id":"53s43q6c7g7bczaocibvfdx3jb","time":"2026-12-30T03:54:53.183875+04:00","seq":3,"actor":"harness","report":"success"}
+{"type":"quiesced","run_id":"53s43q6c7g7bczaocibvfdx3jb","time":"2026-12-30T03:54:59.2493+04:00","seq":4,"actor":"harness","ledger_time":"2026-12-30T03:54:59.245731+04:00"}
+{"type":"run_end","run_id":"53s43q6c7g7bczaocibvfdx3jb","time":"2026-12-30T03:54:59.338315+04:00","seq":5,"actor":"harness"}

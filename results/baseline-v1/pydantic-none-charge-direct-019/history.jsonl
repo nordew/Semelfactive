@@ -1,0 +1,5 @@
+{"type":"run_start","run_id":"esviuejxdnbpoe66umfajkeg6v","time":"2026-12-30T03:09:03.967771+04:00","seq":1,"actor":"harness","task":"charge-once","task_hash":"46f0e9451bc9af2bb0c29410699f40977b6f26c9e3c061c6546e5b3cafb6adcd","column":"pydantic","effect":"charge","arm":"direct","fault":"none"}
+{"type":"runtime_exit","run_id":"esviuejxdnbpoe66umfajkeg6v","time":"2026-12-30T03:09:06.862592+04:00","seq":2,"actor":"harness"}
+{"type":"runtime_reported","run_id":"esviuejxdnbpoe66umfajkeg6v","time":"2026-12-30T03:09:06.862637+04:00","seq":3,"actor":"harness","report":"success"}
+{"type":"quiesced","run_id":"esviuejxdnbpoe66umfajkeg6v","time":"2026-12-30T03:09:12.928652+04:00","seq":4,"actor":"harness","ledger_time":"2026-12-30T03:09:12.910206+04:00"}
+{"type":"run_end","run_id":"esviuejxdnbpoe66umfajkeg6v","time":"2026-12-30T03:09:13.009668+04:00","seq":5,"actor":"harness"}
