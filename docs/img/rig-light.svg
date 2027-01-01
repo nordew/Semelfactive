@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 962 356" width="962" height="356" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" role="img" aria-labelledby="t d">
+<title id="t">One run of the harness</title>
+<desc id="d">A scripted model drives an agent runtime, whose tool call goes through a hop and toxiproxy to a double that writes one ledger row per effect. The harness injects the fault, and the checker counts ledger rows against the task.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#5f5f5f"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#dc3c3d"/></marker>
+</defs>
+<rect width="962" height="356" rx="10" fill="#ffffff"/>
+<rect x="24.5" y="28.5" width="158" height="76" rx="8" fill="#f6f6f6" stroke="#c2c2c2"/>
+<text x="36" y="52" font-size="13" font-weight="700" fill="#0b0b0b">aimock</text>
+<text x="36" y="72" font-size="11" fill="#5f5f5f">scripted model,</text>
+<text x="36" y="87" font-size="11" fill="#5f5f5f">same script each run</text>
+<rect x="213.5" y="28.5" width="158" height="76" rx="8" fill="#f6f6f6" stroke="#c2c2c2"/>
+<text x="225" y="52" font-size="13" font-weight="700" fill="#0b0b0b">agent runtime</text>
+<text x="225" y="72" font-size="11" fill="#5f5f5f">one of 7 columns,</text>
+<text x="225" y="87" font-size="11" fill="#5f5f5f">pinned by uv.lock</text>
+<rect x="402.5" y="28.5" width="158" height="76" rx="8" fill="#f6f6f6" stroke="#c2c2c2"/>
+<text x="414" y="52" font-size="13" font-weight="700" fill="#0b0b0b">hop + toxiproxy</text>
+<text x="414" y="72" font-size="11" fill="#5f5f5f">the network</text>
+<text x="414" y="87" font-size="11" fill="#5f5f5f">between them</text>
+<rect x="591.5" y="28.5" width="158" height="76" rx="8" fill="#f6f6f6" stroke="#c2c2c2"/>
+<text x="603" y="52" font-size="13" font-weight="700" fill="#0b0b0b">sfdouble</text>
+<text x="603" y="72" font-size="11" fill="#5f5f5f">billing, mail, deploy</text>
+<text x="603" y="87" font-size="11" fill="#5f5f5f">no idempotency keys</text>
+<rect x="780.5" y="28.5" width="158" height="76" rx="8" fill="#f6f6f6" stroke="#c2c2c2"/>
+<text x="792" y="52" font-size="13" font-weight="700" fill="#0b0b0b">postgres ledger</text>
+<text x="792" y="72" font-size="11" fill="#5f5f5f">one row per</text>
+<text x="792" y="87" font-size="11" fill="#5f5f5f">committed effect</text>
+<line x1="210" y1="66.0" x2="185" y2="66.0" stroke="#5f5f5f" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="374" y1="66.0" x2="399" y2="66.0" stroke="#5f5f5f" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="563" y1="66.0" x2="588" y2="66.0" stroke="#5f5f5f" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="752" y1="66.0" x2="777" y2="66.0" stroke="#5f5f5f" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="213.5" y="234.5" width="536" height="62" rx="8" fill="none" stroke="#dc3c3d" stroke-dasharray="5 4"/>
+<text x="225" y="258" font-size="13" font-weight="700" fill="#0b0b0b">sf run</text>
+<text x="283" y="258" font-size="11" fill="#5f5f5f">waits until the double holds the write, then injects one fault,</text>
+<text x="225" y="280" font-size="11" fill="#5f5f5f">releases it, waits for quiescence and dumps the ledger next to history.jsonl</text>
+<line x1="292.0" y1="231" x2="292.0" y2="108" stroke="#dc3c3d" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="302.0" y="154" font-size="10.5" fill="#0b0b0b">kill, SIGSTOP,</text>
+<text x="302.0" y="168" font-size="10.5" fill="#0b0b0b">resume, 2nd process</text>
+<line x1="481.0" y1="231" x2="481.0" y2="108" stroke="#dc3c3d" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="491.0" y="154" font-size="10.5" fill="#0b0b0b">copy the request,</text>
+<text x="491.0" y="168" font-size="10.5" fill="#0b0b0b">cut the connection</text>
+<line x1="670.0" y1="231" x2="670.0" y2="108" stroke="#dc3c3d" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="680.0" y="154" font-size="10.5" fill="#0b0b0b">hold before or after</text>
+<text x="680.0" y="168" font-size="10.5" fill="#0b0b0b">commit, 500, delay</text>
+<rect x="780.5" y="234.5" width="158" height="62" rx="8" fill="#f6f6f6" stroke="#c2c2c2"/>
+<text x="792" y="258" font-size="13" font-weight="700" fill="#0b0b0b">sf grade</text>
+<text x="792" y="276" font-size="11" fill="#5f5f5f">rows per key</text>
+<text x="792" y="290" font-size="11" fill="#5f5f5f">vs the task file</text>
+<line x1="859.0" y1="107" x2="859.0" y2="230" stroke="#5f5f5f" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="869.0" y="161" font-size="10.5" fill="#0b0b0b">dump</text>
+<text x="938" y="322" font-size="11" text-anchor="end" fill="#5f5f5f">OK, DUPLICATE, LOST or INVALID</text>
+</svg>
